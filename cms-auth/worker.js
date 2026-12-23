@@ -79,6 +79,7 @@ async function createAdminSession(env) {
   )}`;
 }
 
+// Existing Decap CMS GitHub authentication.
 function getOAuthUrl(url, env) {
   const provider = url.searchParams.get("provider");
 
@@ -101,6 +102,7 @@ function getOAuthUrl(url, env) {
   return { authorizationUrl, state };
 }
 
+// Existing Decap CMS token exchange.
 async function exchangeCode(url, env) {
   const provider = url.searchParams.get("provider");
 
@@ -136,7 +138,7 @@ async function exchangeCode(url, env) {
 
   const data = await response.json();
 
-  if (!data.access_token) {
+  if (!response.ok || !data.access_token) {
     return new Response("GitHub token exchange failed.", {
       status: 500
     });
@@ -168,21 +170,25 @@ window.opener.postMessage("authorizing:github", "*");
     {
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store"
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
       }
     }
   );
 }
 
+// Start the separate, secure OmniFlo admin login.
 async function startAdminLogin(url, env) {
-  if (!env.ADMIN_SESSION_SECRET) {
+  if (!env.ADMIN_SESSION_SECRET || !env.GITHUB_OAUTH_ID) {
     return new Response("Admin authentication is not configured.", {
       status: 500
     });
   }
 
   const state = randomHex(32);
-  const callbackUrl = `https://${url.hostname}/admin/callback`;
+
+  const callbackUrl =
+    `https://${url.hostname}/callback?provider=github`;
 
   const authorizationUrl =
     "https://github.com/login/oauth/authorize" +
@@ -191,18 +197,21 @@ async function startAdminLogin(url, env) {
     `&scope=${encodeURIComponent("read:user")}` +
     `&state=${encodeURIComponent(state)}`;
 
-  return Response.redirect(authorizationUrl, 302, {
+  return new Response(null, {
+    status: 302,
     headers: {
+      Location: authorizationUrl,
       "Set-Cookie":
-        `admin_oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/admin/callback; Max-Age=300`,
+        `admin_oauth_state=${state}; HttpOnly; Secure; SameSite=Lax; Path=/callback; Max-Age=300`,
       "Cache-Control": "no-store"
     }
   });
 }
 
+// Complete admin login and issue a short-lived signed session.
 async function finishAdminLogin(request, url, env) {
   const clearCookie =
-    "admin_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/admin/callback; Max-Age=0";
+    "admin_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/callback; Max-Age=0";
 
   const code = url.searchParams.get("code");
   const returnedState = url.searchParams.get("state");
@@ -212,9 +221,10 @@ async function finishAdminLogin(request, url, env) {
     .split(";")
     .map(value => value.trim())
     .find(value => value.startsWith("admin_oauth_state="))
-    ?.split("=")[1];
+    ?.slice("admin_oauth_state=".length);
 
   if (
+    url.searchParams.get("provider") !== "github" ||
     !code ||
     !returnedState ||
     !cookieState ||
@@ -229,7 +239,8 @@ async function finishAdminLogin(request, url, env) {
     });
   }
 
-  const callbackUrl = `https://${url.hostname}/admin/callback`;
+  const callbackUrl =
+    `https://${url.hostname}/callback?provider=github`;
 
   const tokenResponse = await fetch(
     "https://github.com/login/oauth/access_token",
@@ -250,7 +261,7 @@ async function finishAdminLogin(request, url, env) {
 
   const tokenData = await tokenResponse.json();
 
-  if (!tokenData.access_token) {
+  if (!tokenResponse.ok || !tokenData.access_token) {
     return new Response("GitHub authorization failed.", {
       status: 401,
       headers: {
@@ -293,6 +304,7 @@ async function finishAdminLogin(request, url, env) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OmniFlo Admin Login</title>
 </head>
 <body>
@@ -336,44 +348,62 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // New OmniFlo admin login entry point.
     if (url.pathname === "/admin/auth") {
       return startAdminLogin(url, env);
     }
 
-    if (url.pathname === "/admin/callback") {
-      try {
-        return await finishAdminLogin(request, url, env);
-      } catch {
-        return new Response("Admin login could not be completed.", {
-          status: 500,
-          headers: {
-            "Cache-Control": "no-store"
-          }
-        });
-      }
-    }
-
+    // Existing Decap CMS login entry point.
     if (url.pathname === "/auth") {
       const result = getOAuthUrl(url, env);
 
       if (!result) {
-        return new Response("Invalid provider", { status: 400 });
+        return new Response("Invalid provider", {
+          status: 400
+        });
       }
 
       return new Response(null, {
         status: 302,
         headers: {
-          Location: result.authorizationUrl
+          Location: result.authorizationUrl,
+          "Cache-Control": "no-store"
         }
       });
     }
 
+    // Shared callback: distinguish admin login from Decap CMS.
     if (url.pathname === "/callback") {
+      const cookie = request.headers.get("Cookie") || "";
+
+      if (/(?:^|;\s*)admin_oauth_state=/.test(cookie)) {
+        try {
+          return await finishAdminLogin(request, url, env);
+        } catch {
+          return new Response(
+            "Admin login could not be completed.",
+            {
+              status: 500,
+              headers: {
+                "Cache-Control": "no-store",
+                "Set-Cookie":
+                  "admin_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/callback; Max-Age=0"
+              }
+            }
+          );
+        }
+      }
+
       return exchangeCode(url, env);
     }
 
     return new Response(
-      "OmniFlo CMS Authentication Worker is running."
+      "OmniFlo CMS Authentication Worker is running.",
+      {
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
     );
   }
 };

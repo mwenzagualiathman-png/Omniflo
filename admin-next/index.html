@@ -2,334 +2,450 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <title>OmniFlo Business Control Centre</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OmniFlo Business Control Centre</title>
 
-  <style>
-    :root {
-      --bg:#0d1017;
-      --panel:#151a24;
-      --panel2:#1c2330;
-      --text:#f4f6fb;
-      --muted:#929bad;
-      --accent:#ed36b8;
-      --line:#293142;
-      --green:#35c995;
-      --red:#ff647c;
-    }
+<style>
+:root {
+  --bg:#0d1017;
+  --panel:#151a24;
+  --panel2:#1c2330;
+  --text:#f4f6fb;
+  --muted:#929bad;
+  --accent:#ed36b8;
+  --line:#293142;
+  --green:#35c995;
+  --red:#ff647c;
+}
 
-    * { box-sizing:border-box; }
+* { box-sizing:border-box; }
 
-    body {
-      margin:0;
-      background:var(--bg);
-      color:var(--text);
-      font-family:Arial,sans-serif;
-    }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
 
-    button { font:inherit; cursor:pointer; }
+button,input,textarea { font:inherit; }
+button { cursor:pointer; }
+[hidden] { display:none !important; }
 
-    [hidden] { display:none !important; }
+button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
 
-    .login-screen {
-      min-height:100vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:22px;
-    }
+/* LOGIN */
 
-    .login-card {
-      width:100%;
-      max-width:420px;
-      padding:35px 28px;
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:17px;
-      text-align:center;
-    }
+.login-screen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+}
 
-    .login-logo {
-      font-size:30px;
-      font-weight:800;
-      margin-bottom:5px;
-    }
+.login-card {
+  width:100%;
+  max-width:420px;
+  padding:35px 28px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:17px;
+  text-align:center;
+}
 
-    .login-tag {
-      color:var(--muted);
-      font-size:11px;
-      letter-spacing:2px;
-      margin-bottom:30px;
-    }
+.login-logo {
+  font-size:30px;
+  font-weight:800;
+  margin-bottom:5px;
+}
 
-    .login-card h1 {
-      font-size:23px;
-      margin:0 0 10px;
-    }
+.login-tag {
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
+  margin-bottom:30px;
+}
 
-    .login-card p {
-      color:var(--muted);
-      font-size:13px;
-      line-height:1.6;
-      margin-bottom:24px;
-    }
+.login-card h1 {
+  font-size:23px;
+  margin:0 0 10px;
+}
 
-    .login-button {
-      width:100%;
-      background:var(--accent);
-      color:white;
-      border:0;
-      border-radius:9px;
-      padding:14px;
-      font-weight:700;
-    }
+.login-card p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:24px;
+}
 
-    .login-button:disabled {
-      opacity:.6;
-      cursor:wait;
-    }
+.login-button {
+  width:100%;
+  background:var(--accent);
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:14px;
+  font-weight:700;
+}
 
-    .login-message {
-      min-height:35px;
-      margin-top:17px;
-      color:var(--muted);
-      font-size:12px;
-      line-height:1.5;
-    }
+.login-message {
+  min-height:35px;
+  margin-top:17px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
 
-    .layout {
-      min-height:100vh;
-      display:flex;
-    }
+/* MAIN LAYOUT */
 
-    aside {
-      width:245px;
-      padding:24px 16px;
-      background:#111620;
-      border-right:1px solid var(--line);
-      flex-shrink:0;
-    }
+.layout {
+  min-height:100vh;
+  display:flex;
+}
 
-    .brand {
-      font-size:23px;
-      font-weight:800;
-      margin:8px 10px 4px;
-    }
+aside {
+  width:245px;
+  padding:24px 16px;
+  background:#111620;
+  border-right:1px solid var(--line);
+  flex-shrink:0;
+}
 
-    .tag {
-      color:var(--muted);
-      font-size:12px;
-      margin:0 10px 32px;
-    }
+.brand {
+  font-size:23px;
+  font-weight:800;
+  margin:8px 10px 4px;
+}
 
-    .nav-label {
-      color:var(--muted);
-      font-size:10px;
-      letter-spacing:1.5px;
-      margin:24px 10px 10px;
-    }
+.tag {
+  color:var(--muted);
+  font-size:12px;
+  margin:0 10px 32px;
+}
 
-    .nav button {
-      display:block;
-      width:100%;
-      text-align:left;
-      color:#b8c1d0;
-      background:transparent;
-      border:0;
-      padding:12px 13px;
-      border-radius:9px;
-      margin:3px 0;
-    }
+.nav-label {
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1.5px;
+  margin:24px 10px 10px;
+}
 
-    .nav button.active,
-    .nav button:hover {
-      background:#292033;
-      color:white;
-    }
+.nav button {
+  display:block;
+  width:100%;
+  text-align:left;
+  color:#b8c1d0;
+  background:transparent;
+  border:0;
+  padding:12px 13px;
+  border-radius:9px;
+  margin:3px 0;
+}
 
-    main {
-      flex:1;
-      min-width:0;
-      padding:28px;
-    }
+.nav button.active,
+.nav button:hover {
+  background:#292033;
+  color:white;
+}
 
-    header {
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:15px;
-      margin-bottom:30px;
-    }
+main {
+  flex:1;
+  min-width:0;
+  padding:28px;
+}
 
-    h1 { font-size:26px; margin:0 0 7px; }
-    h2 { font-size:18px; margin:0 0 17px; }
-    p { color:var(--muted); line-height:1.5; }
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:30px;
+}
 
-    .sub {
-      margin:0;
-      font-size:13px;
-    }
+h1 { font-size:26px; margin:0 0 7px; }
+h2 { font-size:18px; margin:0 0 17px; }
+h3 { font-size:15px; }
+p { color:var(--muted); line-height:1.5; }
 
-    .header-actions {
-      display:flex;
-      align-items:center;
-      gap:10px;
-      flex-wrap:wrap;
-      justify-content:flex-end;
-    }
+.sub {
+  margin:0;
+  font-size:13px;
+}
 
-    .status {
-      color:var(--green);
-      border:1px solid #236c56;
-      padding:8px 12px;
-      border-radius:20px;
-      font-size:12px;
-      white-space:nowrap;
-    }
+.header-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
 
-    .logout-button {
-      color:#ffc0ca;
-      background:transparent;
-      border:1px solid #70404b;
-      border-radius:8px;
-      padding:8px 12px;
-      font-size:12px;
-    }
+.status {
+  color:var(--green);
+  border:1px solid #236c56;
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px;
+  white-space:nowrap;
+}
 
-    .grid {
-      display:grid;
-      grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:14px;
-      margin-bottom:30px;
-    }
+.logout-button {
+  color:#ffc0ca;
+  background:transparent;
+  border:1px solid #70404b;
+  border-radius:8px;
+  padding:8px 12px;
+  font-size:12px;
+}
 
-    .card {
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:13px;
-      padding:19px;
-    }
+/* DASHBOARD CARDS */
 
-    .metric {
-      font-size:25px;
-      font-weight:700;
-      margin-top:12px;
-    }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:30px;
+}
 
-    .metric-label {
-      color:var(--muted);
-      font-size:12px;
-    }
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:19px;
+}
 
-    .rooms {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:13px;
-    }
+.metric {
+  font-size:25px;
+  font-weight:700;
+  margin-top:12px;
+}
 
-    .room {
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:12px;
-      padding:17px;
-    }
+.metric-label {
+  color:var(--muted);
+  font-size:12px;
+}
 
-    .room-icon {
-      font-size:25px;
-      margin-bottom:13px;
-    }
+.rooms {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
 
-    .room h3 {
-      font-size:14px;
-      margin:0 0 7px;
-    }
+.room {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:17px;
+  min-width:0;
+}
 
-    .room p {
-      font-size:12px;
-      margin:0;
-    }
+.room-icon {
+  font-size:25px;
+  margin-bottom:13px;
+}
 
-    .section { margin-top:32px; }
+.room h3 {
+  font-size:14px;
+  margin:0 0 7px;
+  overflow-wrap:anywhere;
+}
 
-    .section-head {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:12px;
-      margin-bottom:15px;
-    }
+.room p {
+  font-size:12px;
+  margin:0 0 12px;
+  overflow-wrap:anywhere;
+}
 
-    .secondary {
-      background:var(--panel2);
-      color:white;
-      border:1px solid var(--line);
-      border-radius:8px;
-      padding:10px 13px;
-    }
+.section { margin-top:32px; }
 
-    .notice {
-      background:#191d29;
-      border:1px solid #34394b;
-      border-radius:12px;
-      padding:17px;
-      color:var(--muted);
-      font-size:13px;
-      line-height:1.6;
-    }
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
 
-    @media(max-width:900px) {
-      .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
+.secondary {
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 13px;
+}
 
-    @media(max-width:650px) {
-      .layout { display:block; }
+.notice {
+  background:#191d29;
+  border:1px solid #34394b;
+  border-radius:12px;
+  padding:17px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:16px;
+}
 
-      aside {
-        width:100%;
-        padding:13px;
-        border-right:0;
-        border-bottom:1px solid var(--line);
-      }
+/* ROOM MANAGEMENT */
 
-      .brand {
-        font-size:19px;
-        margin:4px 7px;
-      }
+.room-form-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:20px;
+  margin:20px 0 28px;
+}
 
-      .tag { margin:0 7px 10px; }
-      .nav-label { display:none; }
+.room-form-card h3 {
+  margin:0 0 18px;
+}
 
-      .nav {
-        display:flex;
-        overflow-x:auto;
-        gap:5px;
-      }
+.room-form label {
+  display:block;
+  color:#c8d0dc;
+  font-size:12px;
+  margin:15px 0 7px;
+}
 
-      .nav button {
-        white-space:nowrap;
-        width:auto;
-        padding:9px 11px;
-      }
+.room-form input:not([type="checkbox"]),
+.room-form textarea {
+  width:100%;
+  display:block;
+  padding:12px;
+  color:var(--text);
+  background:#0d121c;
+  border:1px solid var(--line);
+  border-radius:8px;
+  outline:none;
+}
 
-      main { padding:19px 14px; }
+.room-form input:focus,
+.room-form textarea:focus {
+  border-color:var(--accent);
+}
 
-      header { align-items:flex-start; }
-      h1 { font-size:21px; }
-      .grid { gap:9px; }
-      .card { padding:14px; }
-      .rooms { gap:9px; }
-      .room { padding:13px; }
-      .status { font-size:10px; }
-    }
-  </style>
+.room-form textarea {
+  min-height:85px;
+  resize:vertical;
+}
+
+.checkbox-row {
+  display:flex !important;
+  align-items:center;
+  gap:10px;
+}
+
+.checkbox-row input {
+  width:18px;
+  height:18px;
+  accent-color:var(--accent);
+}
+
+.form-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.primary-button {
+  background:var(--accent);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:11px 17px;
+  font-weight:700;
+}
+
+.room-action {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:15px;
+}
+
+.room-action button {
+  font-size:11px;
+  padding:8px 10px;
+}
+
+.room-status {
+  display:inline-block;
+  font-size:11px;
+  margin-top:10px;
+  color:var(--green);
+}
+
+.room-status.inactive {
+  color:var(--red);
+}
+
+.message-error {
+  border-color:#75404c;
+  color:#ffb4c0;
+}
+
+.message-success {
+  border-color:#236c56;
+  color:#80e4c0;
+}
+
+@media(max-width:900px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:650px) {
+  .layout { display:block; }
+
+  aside {
+    width:100%;
+    padding:13px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+
+  .brand {
+    font-size:19px;
+    margin:4px 7px;
+  }
+
+  .tag { margin:0 7px 10px; }
+  .nav-label { display:none; }
+
+  .nav {
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+
+  .nav button {
+    white-space:nowrap;
+    width:auto;
+    padding:9px 11px;
+  }
+
+  main { padding:19px 14px; }
+
+  header { align-items:flex-start; }
+  h1 { font-size:21px; }
+  .grid { gap:9px; }
+  .card { padding:14px; }
+  .rooms { gap:9px; }
+  .room { padding:13px; }
+  .status { font-size:10px; }
+}
+</style>
 </head>
 
 <body>
 
 <!-- LOGIN SCREEN -->
+
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
     <div class="login-logo">OmniFlo</div>
@@ -353,6 +469,7 @@
 </div>
 
 <!-- ADMIN DASHBOARD -->
+
 <div id="dashboard" class="layout" hidden>
 
   <aside>
@@ -394,12 +511,14 @@
       </div>
     </header>
 
+    <!-- OVERVIEW -->
+
     <section id="overview">
       <div class="grid">
 
         <div class="card">
           <div class="metric-label">Product rooms</div>
-          <div class="metric">8</div>
+          <div class="metric" id="roomCount">8</div>
         </div>
 
         <div class="card">
@@ -435,16 +554,109 @@
 
         <div class="notice">
           Administrator authentication is connected.
-          Product management, pricing, digital asset management
-          and order management will be connected to the secure
-          database endpoints in the next integration stage.
-          No product, payment or customer data is changed by this page.
+          Product rooms are connected to the live database.
+          Other management modules will be integrated in subsequent stages.
         </div>
       </div>
     </section>
 
+    <!-- OTHER DASHBOARD SECTIONS -->
+
     <section id="otherSection" hidden>
+
       <div class="notice" id="sectionNotice"></div>
+
+      <!-- PRODUCT ROOMS MANAGER -->
+
+      <div id="roomsManager" hidden>
+
+        <div class="section-head">
+          <h2>Manage product rooms</h2>
+
+          <button
+            class="secondary"
+            id="refreshRoomsButton"
+            type="button">
+            Refresh rooms
+          </button>
+        </div>
+
+        <div class="notice" id="roomsMessage">
+          Loading product rooms...
+        </div>
+
+        <div class="room-form-card">
+          <h3 id="roomFormTitle">Create a product room</h3>
+
+          <form id="roomForm" class="room-form">
+
+            <label for="roomName">Room name</label>
+            <input
+              id="roomName"
+              required
+              maxlength="90"
+              placeholder="e.g. Software & Applications">
+
+            <label for="roomSlug">URL slug</label>
+            <input
+              id="roomSlug"
+              required
+              maxlength="90"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              placeholder="software-applications">
+
+            <label for="roomDescription">Description</label>
+            <textarea
+              id="roomDescription"
+              maxlength="500"
+              placeholder="Describe the products in this room"></textarea>
+
+            <label for="roomIcon">Icon (emoji)</label>
+            <input
+              id="roomIcon"
+              maxlength="12"
+              value="📁">
+
+            <label for="roomOrder">Display order</label>
+            <input
+              id="roomOrder"
+              type="number"
+              min="0"
+              max="9999"
+              value="0"
+              required>
+
+            <label class="checkbox-row">
+              <input
+                id="roomActive"
+                type="checkbox"
+                checked>
+              Active room
+            </label>
+
+            <div class="form-actions">
+              <button
+                type="submit"
+                id="saveRoomButton"
+                class="primary-button">
+                Save room
+              </button>
+
+              <button
+                type="button"
+                class="secondary"
+                id="cancelRoomEditButton">
+                Clear form
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+        <h2>Existing rooms</h2>
+        <div class="rooms" id="managedRoomGrid"></div>
+
+      </div>
     </section>
 
   </main>
@@ -453,9 +665,9 @@
 <script>
 "use strict";
 
-/* --------------------------------------------------
+/* ================================================
    AUTHENTICATION CONFIGURATION
--------------------------------------------------- */
+================================================ */
 
 const WORKER_ORIGIN =
   "https://omniflo-cms-auth.mwenzagualiathman.workers.dev";
@@ -474,9 +686,9 @@ let popupMonitor = null;
 let sessionExpiryTimer = null;
 
 
-/* --------------------------------------------------
+/* ================================================
    ELEMENT REFERENCES
--------------------------------------------------- */
+================================================ */
 
 const loginScreen =
   document.getElementById("loginScreen");
@@ -491,11 +703,9 @@ const loginMessage =
   document.getElementById("loginMessage");
 
 
-/* --------------------------------------------------
+/* ================================================
    TOKEN VALIDATION
-   This is only a browser-side session check.
-   Netlify must independently verify every token.
--------------------------------------------------- */
+================================================ */
 
 function decodeTokenPayload(token) {
   try {
@@ -514,6 +724,7 @@ function decodeTokenPayload(token) {
     }
 
     return JSON.parse(atob(base64));
+
   } catch (error) {
     return null;
   }
@@ -548,9 +759,9 @@ function getValidSession(token) {
 }
 
 
-/* --------------------------------------------------
-   SESSION DISPLAY
--------------------------------------------------- */
+/* ================================================
+   LOGIN AND SESSION DISPLAY
+================================================ */
 
 function showLogin(message) {
   clearTimeout(sessionExpiryTimer);
@@ -576,26 +787,28 @@ function showDashboard(payload) {
     (payload.exp * 1000) - Date.now();
 
   sessionExpiryTimer = setTimeout(() => {
-    logout("Your administrator session has expired. Please sign in again.");
+    logout(
+      "Your administrator session has expired. Please sign in again."
+    );
   }, Math.max(remaining, 0));
+
+  loadRooms().catch(error => {
+    console.error("Initial room loading failed:", error);
+  });
 }
 
 
-/* --------------------------------------------------
-   LOGIN POPUP
--------------------------------------------------- */
+/* ================================================
+   GITHUB LOGIN POPUP
+================================================ */
 
 loginButton.addEventListener("click", () => {
+
   loginMessage.textContent =
     "Opening secure GitHub authentication...";
 
   loginButton.disabled = true;
   loginButton.textContent = "Connecting...";
-
-  /*
-    Open synchronously inside the click event
-    to avoid browser popup blocking.
-  */
 
   authPopup = window.open(
     ADMIN_LOGIN_URL,
@@ -615,31 +828,30 @@ loginButton.addEventListener("click", () => {
   clearInterval(popupMonitor);
 
   popupMonitor = setInterval(() => {
+
     if (authPopup && authPopup.closed) {
+
       clearInterval(popupMonitor);
       popupMonitor = null;
 
       if (!sessionStorage.getItem(ADMIN_TOKEN_KEY)) {
         loginMessage.textContent =
           "Login window closed. You can try again.";
+
         loginButton.disabled = false;
         loginButton.textContent = "Continue with GitHub";
       }
     }
+
   }, 500);
 });
 
 
-/* --------------------------------------------------
-   RECEIVE AUTHENTICATION RESULT
--------------------------------------------------- */
+/* ================================================
+   RECEIVE WORKER AUTHENTICATION RESULT
+================================================ */
 
-window.addEventListener("message", (event) => {
-
-  /*
-    Reject messages from every origin except
-    the exact Cloudflare Worker origin.
-  */
+window.addEventListener("message", event => {
 
   if (event.origin !== WORKER_ORIGIN) {
     return;
@@ -663,14 +875,11 @@ window.addEventListener("message", (event) => {
   const payload = getValidSession(token);
 
   if (!payload) {
-    showLogin("The administrator session could not be validated. Please try again.");
+    showLogin(
+      "The administrator session could not be validated. Please try again."
+    );
     return;
   }
-
-  /*
-    Store only the OmniFlo application session.
-    Never store the GitHub OAuth access token.
-  */
 
   sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
 
@@ -685,11 +894,12 @@ window.addEventListener("message", (event) => {
 });
 
 
-/* --------------------------------------------------
+/* ================================================
    LOGOUT
--------------------------------------------------- */
+================================================ */
 
 function logout(message) {
+
   sessionStorage.removeItem(ADMIN_TOKEN_KEY);
 
   clearTimeout(sessionExpiryTimer);
@@ -707,33 +917,31 @@ function logout(message) {
 }
 
 
-document
-  .getElementById("logoutButton")
+document.getElementById("logoutButton")
   .addEventListener("click", () => {
     logout("You have signed out successfully.");
   });
 
 
-/* --------------------------------------------------
+/* ================================================
    AUTHENTICATED API REQUEST HELPER
-
-   Use this for future secure Netlify admin functions.
-
-   Example:
-   const response = await omnifloAdminFetch(
-     "/.netlify/functions/admin-products"
-   );
--------------------------------------------------- */
+================================================ */
 
 async function omnifloAdminFetch(url, options = {}) {
+
   const token =
     sessionStorage.getItem(ADMIN_TOKEN_KEY);
 
   const payload = getValidSession(token);
 
   if (!payload) {
-    logout("Your session is invalid or expired. Sign in again.");
-    throw new Error("Administrator authentication required.");
+    logout(
+      "Your session is invalid or expired. Sign in again."
+    );
+
+    throw new Error(
+      "Administrator authentication required."
+    );
   }
 
   const headers = new Headers(options.headers || {});
@@ -749,100 +957,426 @@ async function omnifloAdminFetch(url, options = {}) {
 
   const response = await fetch(url, {
     ...options,
-    headers
+    headers,
+    cache: "no-store"
   });
 
-  if (response.status === 401 || response.status === 403) {
-    logout("Your administrator session was rejected. Sign in again.");
+  if (
+    response.status === 401 ||
+    response.status === 403
+  ) {
+    logout(
+      "Your administrator session was rejected. Sign in again."
+    );
+
     throw new Error("Administrator access denied.");
   }
 
   return response;
 }
 
-/*
-  Expose the helper for the dashboard's future modules.
-  Server-side authentication remains mandatory.
-*/
-
 window.omnifloAdminFetch = omnifloAdminFetch;
 
 
-/* --------------------------------------------------
-   RESTORE EXISTING BROWSER SESSION
--------------------------------------------------- */
-
-function restoreSession() {
-  const token =
-    sessionStorage.getItem(ADMIN_TOKEN_KEY);
-
-  const payload = getValidSession(token);
-
-  if (!payload) {
-    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-    showLogin();
-    return;
-  }
-
-  showDashboard(payload);
-}
-
-
-/* --------------------------------------------------
-   PRODUCT ROOMS
--------------------------------------------------- */
-
-const rooms = [
-  ["💻","Software & Applications","Apps, SaaS and software products"],
-  ["📚","Ebooks & Digital Guides","Books, guides and workbooks"],
-  ["🧰","Templates & Business Tools","Templates, spreadsheets and prompt packs"],
-  ["🌐","Landing Pages & Websites","Website templates and web packages"],
-  ["🤖","AI Tools & Automation","AI assistants and automation tools"],
-  ["🎓","Courses & Learning","Courses, tutorials and training"],
-  ["🛠️","Services & Solutions","Consulting and implementation services"],
-  ["📦","Bundles & Collections","Combined products and packages"]
-];
+/* ================================================
+   PRODUCT ROOMS - LIVE DATABASE MANAGEMENT
+================================================ */
 
 const roomGrid =
   document.getElementById("roomGrid");
 
-rooms.forEach(room => {
+const managedRoomGrid =
+  document.getElementById("managedRoomGrid");
+
+const roomsMessage =
+  document.getElementById("roomsMessage");
+
+const roomForm =
+  document.getElementById("roomForm");
+
+let currentRooms = [];
+let editingRoomId = null;
+let roomRequestInProgress = false;
+
+
+function showRoomsMessage(message, type = "") {
+
+  roomsMessage.textContent = message;
+
+  roomsMessage.classList.remove(
+    "message-error",
+    "message-success"
+  );
+
+  if (type === "error") {
+    roomsMessage.classList.add("message-error");
+  }
+
+  if (type === "success") {
+    roomsMessage.classList.add("message-success");
+  }
+}
+
+
+/* Create a room card safely using textContent */
+
+function makeRoomCard(room, managed = false) {
+
   const card = document.createElement("article");
   card.className = "room";
 
   const icon = document.createElement("div");
   icon.className = "room-icon";
-  icon.textContent = room[0];
+  icon.textContent = room.icon || "📁";
 
   const title = document.createElement("h3");
-  title.textContent = room[1];
+  title.textContent = room.name;
 
-  const desc = document.createElement("p");
-  desc.textContent = room[2];
+  const description = document.createElement("p");
+  description.textContent =
+    room.description || "No description added.";
 
-  card.append(icon, title, desc);
-  roomGrid.appendChild(card);
+  card.append(icon, title, description);
+
+  if (managed) {
+
+    const slug = document.createElement("p");
+    slug.textContent = "Slug: " + room.slug;
+    card.appendChild(slug);
+
+    const order = document.createElement("p");
+    order.textContent = "Display order: " + room.sort_order;
+    card.appendChild(order);
+
+    const status = document.createElement("span");
+
+    status.className = room.is_active
+      ? "room-status"
+      : "room-status inactive";
+
+    status.textContent = room.is_active
+      ? "Active"
+      : "Inactive";
+
+    card.appendChild(status);
+
+    const actions = document.createElement("div");
+    actions.className = "room-action";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "secondary";
+    editButton.textContent = "Edit";
+
+    editButton.addEventListener("click", () => {
+      editRoom(room);
+    });
+
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.className = "secondary";
+
+    toggleButton.textContent = room.is_active
+      ? "Deactivate"
+      : "Activate";
+
+    toggleButton.addEventListener("click", () => {
+      updateRoom(room.id, {
+        is_active: !room.is_active
+      });
+    });
+
+    actions.append(editButton, toggleButton);
+    card.appendChild(actions);
+  }
+
+  return card;
+}
+
+
+/* Render overview and management rooms */
+
+function renderRooms() {
+
+  roomGrid.replaceChildren();
+  managedRoomGrid.replaceChildren();
+
+  currentRooms.forEach(room => {
+
+    if (room.is_active) {
+      roomGrid.appendChild(
+        makeRoomCard(room, false)
+      );
+    }
+
+    managedRoomGrid.appendChild(
+      makeRoomCard(room, true)
+    );
+  });
+
+  document.getElementById("roomCount").textContent =
+    String(currentRooms.length);
+}
+
+
+/* Load rooms from the authenticated Netlify API */
+
+async function loadRooms() {
+
+  if (roomRequestInProgress) {
+    return;
+  }
+
+  roomRequestInProgress = true;
+
+  showRoomsMessage("Loading rooms from Supabase...");
+
+  try {
+
+    const response = await window.omnifloAdminFetch(
+      "/.netlify/functions/admin-rooms"
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Could not load product rooms."
+      );
+    }
+
+    currentRooms = Array.isArray(result.rooms)
+      ? result.rooms
+      : [];
+
+    renderRooms();
+
+    showRoomsMessage(
+      currentRooms.length +
+      " product rooms loaded from the live database.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showRoomsMessage(
+      error.message || "Could not load product rooms.",
+      "error"
+    );
+
+    throw error;
+
+  } finally {
+    roomRequestInProgress = false;
+  }
+}
+
+
+/* Fill the form for editing */
+
+function editRoom(room) {
+
+  editingRoomId = room.id;
+
+  document.getElementById("roomFormTitle").textContent =
+    "Edit product room";
+
+  document.getElementById("roomName").value =
+    room.name || "";
+
+  document.getElementById("roomSlug").value =
+    room.slug || "";
+
+  document.getElementById("roomDescription").value =
+    room.description || "";
+
+  document.getElementById("roomIcon").value =
+    room.icon || "📁";
+
+  document.getElementById("roomOrder").value =
+    room.sort_order ?? 0;
+
+  document.getElementById("roomActive").checked =
+    room.is_active === true;
+
+  document.getElementById("saveRoomButton").textContent =
+    "Update room";
+
+  document.getElementById("roomFormTitle").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+
+/* Reset the room form */
+
+function clearRoomForm() {
+
+  editingRoomId = null;
+
+  roomForm.reset();
+
+  document.getElementById("roomIcon").value = "📁";
+  document.getElementById("roomOrder").value = "0";
+  document.getElementById("roomActive").checked = true;
+
+  document.getElementById("roomFormTitle").textContent =
+    "Create a product room";
+
+  document.getElementById("saveRoomButton").textContent =
+    "Save room";
+}
+
+
+/* Activate or deactivate a room */
+
+async function updateRoom(id, changes) {
+
+  try {
+
+    showRoomsMessage("Updating room...");
+
+    const response = await window.omnifloAdminFetch(
+      "/.netlify/functions/admin-rooms?id=" +
+      encodeURIComponent(id),
+      {
+        method:"PATCH",
+        body:JSON.stringify(changes)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Room update failed."
+      );
+    }
+
+    await loadRooms();
+
+    showRoomsMessage(
+      "Room updated successfully.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showRoomsMessage(
+      error.message || "Room update failed.",
+      "error"
+    );
+  }
+}
+
+
+/* Create a new room or update an existing room */
+
+roomForm.addEventListener("submit", async event => {
+
+  event.preventDefault();
+
+  if (roomRequestInProgress) {
+    return;
+  }
+
+  const room = {
+    name:document.getElementById("roomName").value.trim(),
+
+    slug:document.getElementById("roomSlug").value.trim(),
+
+    description:
+      document.getElementById("roomDescription").value.trim(),
+
+    icon:
+      document.getElementById("roomIcon").value.trim(),
+
+    sort_order:
+      Number(document.getElementById("roomOrder").value),
+
+    is_active:
+      document.getElementById("roomActive").checked
+  };
+
+  const editing = Boolean(editingRoomId);
+
+  try {
+
+    showRoomsMessage("Saving room...");
+
+    const url = editing
+      ? "/.netlify/functions/admin-rooms?id=" +
+        encodeURIComponent(editingRoomId)
+      : "/.netlify/functions/admin-rooms";
+
+    const response = await window.omnifloAdminFetch(
+      url,
+      {
+        method:editing ? "PATCH" : "POST",
+        body:JSON.stringify(room)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Could not save the room."
+      );
+    }
+
+    clearRoomForm();
+
+    await loadRooms();
+
+    showRoomsMessage(
+      editing
+        ? "Room updated successfully."
+        : "New product room created successfully.",
+      "success"
+    );
+
+  } catch (error) {
+
+    showRoomsMessage(
+      error.message || "Could not save the room.",
+      "error"
+    );
+  }
 });
 
 
-/* --------------------------------------------------
+document.getElementById("cancelRoomEditButton")
+  .addEventListener("click", clearRoomForm);
+
+
+document.getElementById("refreshRoomsButton")
+  .addEventListener("click", () => {
+    loadRooms().catch(error => {
+      console.error(error);
+    });
+  });
+
+
+/* ================================================
    DASHBOARD NAVIGATION
--------------------------------------------------- */
+================================================ */
 
 const titles = {
-  overview: "Business overview",
-  rooms: "Product rooms",
-  products: "Product management",
-  pricing: "Product pricing",
-  assets: "Digital assets",
-  orders: "Sales & orders",
-  settings: "Admin settings"
+  overview:"Business overview",
+  rooms:"Product rooms",
+  products:"Product management",
+  pricing:"Product pricing",
+  assets:"Digital assets",
+  orders:"Sales & orders",
+  settings:"Admin settings"
 };
 
 
 document.querySelectorAll("[data-section]").forEach(button => {
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
 
     const section = button.dataset.section;
 
@@ -859,33 +1393,80 @@ document.querySelectorAll("[data-section]").forEach(button => {
       section === "overview";
 
     document.getElementById("pageTitle").textContent =
-      titles[section];
+      titles[section] || "OmniFlo Admin";
 
-    document.getElementById("sectionNotice").textContent =
-      section === "rooms"
-        ? "Your eight initial rooms are displayed on the overview. Room creation and editing will be connected to the database next."
-        : "This workspace is being prepared for its secure database integration. Existing products and orders remain unchanged.";
+    const isRooms = section === "rooms";
+
+    document.getElementById("roomsManager").hidden =
+      !isRooms;
+
+    document.getElementById("sectionNotice").hidden =
+      isRooms;
+
+    if (isRooms) {
+
+      await loadRooms().catch(error => {
+        console.error(error);
+      });
+
+    } else if (section !== "overview") {
+
+      document.getElementById("sectionNotice").textContent =
+        "This workspace is being prepared for its secure database integration. Existing products, payments and orders remain unchanged.";
+
+    }
   });
 });
 
 
+/* Overview shortcut to rooms */
+
 document.querySelectorAll("[data-go]").forEach(button => {
+
   button.addEventListener("click", () => {
+
     document
       .querySelector('[data-section="rooms"]')
       .click();
+
   });
 });
 
 
-document.getElementById("contentLink").addEventListener("click", () => {
-  window.location.href = "/admin/";
-});
+/* Existing Decap CMS remains available */
+
+document.getElementById("contentLink")
+  .addEventListener("click", () => {
+    window.location.href = "/admin/";
+  });
 
 
-/* --------------------------------------------------
+/* ================================================
+   RESTORE EXISTING ADMIN SESSION
+================================================ */
+
+function restoreSession() {
+
+  const token =
+    sessionStorage.getItem(ADMIN_TOKEN_KEY);
+
+  const payload = getValidSession(token);
+
+  if (!payload) {
+
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+
+    showLogin();
+    return;
+  }
+
+  showDashboard(payload);
+}
+
+
+/* ================================================
    START APPLICATION
--------------------------------------------------- */
+================================================ */
 
 restoreSession();
 

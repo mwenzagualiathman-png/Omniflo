@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>OmniFlo Business Control Centre</title>
+
   <style>
     :root {
       --bg:#0d1017;
@@ -16,16 +17,93 @@
       --accent:#ed36b8;
       --line:#293142;
       --green:#35c995;
+      --red:#ff647c;
     }
+
     * { box-sizing:border-box; }
+
     body {
       margin:0;
       background:var(--bg);
       color:var(--text);
       font-family:Arial,sans-serif;
     }
+
     button { font:inherit; cursor:pointer; }
-    .layout { min-height:100vh; display:flex; }
+
+    [hidden] { display:none !important; }
+
+    .login-screen {
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+
+    .login-card {
+      width:100%;
+      max-width:420px;
+      padding:35px 28px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:17px;
+      text-align:center;
+    }
+
+    .login-logo {
+      font-size:30px;
+      font-weight:800;
+      margin-bottom:5px;
+    }
+
+    .login-tag {
+      color:var(--muted);
+      font-size:11px;
+      letter-spacing:2px;
+      margin-bottom:30px;
+    }
+
+    .login-card h1 {
+      font-size:23px;
+      margin:0 0 10px;
+    }
+
+    .login-card p {
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+      margin-bottom:24px;
+    }
+
+    .login-button {
+      width:100%;
+      background:var(--accent);
+      color:white;
+      border:0;
+      border-radius:9px;
+      padding:14px;
+      font-weight:700;
+    }
+
+    .login-button:disabled {
+      opacity:.6;
+      cursor:wait;
+    }
+
+    .login-message {
+      min-height:35px;
+      margin-top:17px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .layout {
+      min-height:100vh;
+      display:flex;
+    }
+
     aside {
       width:245px;
       padding:24px 16px;
@@ -33,92 +111,211 @@
       border-right:1px solid var(--line);
       flex-shrink:0;
     }
-    .brand { font-size:23px; font-weight:800; margin:8px 10px 4px; }
-    .tag { color:var(--muted); font-size:12px; margin:0 10px 32px; }
-    .nav-label {
-      color:var(--muted); font-size:10px;
-      letter-spacing:1.5px; margin:24px 10px 10px;
+
+    .brand {
+      font-size:23px;
+      font-weight:800;
+      margin:8px 10px 4px;
     }
+
+    .tag {
+      color:var(--muted);
+      font-size:12px;
+      margin:0 10px 32px;
+    }
+
+    .nav-label {
+      color:var(--muted);
+      font-size:10px;
+      letter-spacing:1.5px;
+      margin:24px 10px 10px;
+    }
+
     .nav button {
-      display:block; width:100%; text-align:left;
-      color:#b8c1d0; background:transparent;
-      border:0; padding:12px 13px; border-radius:9px;
+      display:block;
+      width:100%;
+      text-align:left;
+      color:#b8c1d0;
+      background:transparent;
+      border:0;
+      padding:12px 13px;
+      border-radius:9px;
       margin:3px 0;
     }
-    .nav button.active,.nav button:hover {
-      background:#292033; color:white;
+
+    .nav button.active,
+    .nav button:hover {
+      background:#292033;
+      color:white;
     }
-    main { flex:1; min-width:0; padding:28px; }
+
+    main {
+      flex:1;
+      min-width:0;
+      padding:28px;
+    }
+
     header {
-      display:flex; align-items:center;
-      justify-content:space-between; gap:15px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:15px;
       margin-bottom:30px;
     }
+
     h1 { font-size:26px; margin:0 0 7px; }
     h2 { font-size:18px; margin:0 0 17px; }
     p { color:var(--muted); line-height:1.5; }
-    .sub { margin:0; font-size:13px; }
+
+    .sub {
+      margin:0;
+      font-size:13px;
+    }
+
+    .header-actions {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
     .status {
-      color:var(--green); border:1px solid #236c56;
-      padding:8px 12px; border-radius:20px;
-      font-size:12px; white-space:nowrap;
+      color:var(--green);
+      border:1px solid #236c56;
+      padding:8px 12px;
+      border-radius:20px;
+      font-size:12px;
+      white-space:nowrap;
     }
+
+    .logout-button {
+      color:#ffc0ca;
+      background:transparent;
+      border:1px solid #70404b;
+      border-radius:8px;
+      padding:8px 12px;
+      font-size:12px;
+    }
+
     .grid {
-      display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-      gap:14px; margin-bottom:30px;
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:14px;
+      margin-bottom:30px;
     }
+
     .card {
-      background:var(--panel); border:1px solid var(--line);
-      border-radius:13px; padding:19px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:13px;
+      padding:19px;
     }
-    .metric { font-size:25px; font-weight:700; margin-top:12px; }
-    .metric-label { color:var(--muted); font-size:12px; }
+
+    .metric {
+      font-size:25px;
+      font-weight:700;
+      margin-top:12px;
+    }
+
+    .metric-label {
+      color:var(--muted);
+      font-size:12px;
+    }
+
     .rooms {
-      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
       gap:13px;
     }
+
     .room {
-      background:var(--panel); border:1px solid var(--line);
-      border-radius:12px; padding:17px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:17px;
     }
-    .room-icon { font-size:25px; margin-bottom:13px; }
-    .room h3 { font-size:14px; margin:0 0 7px; }
-    .room p { font-size:12px; margin:0; }
+
+    .room-icon {
+      font-size:25px;
+      margin-bottom:13px;
+    }
+
+    .room h3 {
+      font-size:14px;
+      margin:0 0 7px;
+    }
+
+    .room p {
+      font-size:12px;
+      margin:0;
+    }
+
     .section { margin-top:32px; }
+
     .section-head {
-      display:flex; justify-content:space-between;
-      align-items:center; gap:12px; margin-bottom:15px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:15px;
     }
-    .primary {
-      background:var(--accent); color:white;
-      border:0; border-radius:8px; padding:11px 15px;
-      font-weight:700;
-    }
+
     .secondary {
-      background:var(--panel2); color:white;
-      border:1px solid var(--line); border-radius:8px;
+      background:var(--panel2);
+      color:white;
+      border:1px solid var(--line);
+      border-radius:8px;
       padding:10px 13px;
     }
+
     .notice {
-      background:#191d29; border:1px solid #34394b;
-      border-radius:12px; padding:17px;
-      color:var(--muted); font-size:13px; line-height:1.6;
+      background:#191d29;
+      border:1px solid #34394b;
+      border-radius:12px;
+      padding:17px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
     }
-    .mobile-menu { display:none; }
+
     @media(max-width:900px) {
       .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
       .rooms { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
+
     @media(max-width:650px) {
       .layout { display:block; }
-      aside { width:100%; padding:13px; border-right:0;
-        border-bottom:1px solid var(--line); }
-      .brand { font-size:19px; margin:4px 7px; }
+
+      aside {
+        width:100%;
+        padding:13px;
+        border-right:0;
+        border-bottom:1px solid var(--line);
+      }
+
+      .brand {
+        font-size:19px;
+        margin:4px 7px;
+      }
+
       .tag { margin:0 7px 10px; }
       .nav-label { display:none; }
-      .nav { display:flex; overflow-x:auto; gap:5px; }
-      .nav button { white-space:nowrap; width:auto; padding:9px 11px; }
+
+      .nav {
+        display:flex;
+        overflow-x:auto;
+        gap:5px;
+      }
+
+      .nav button {
+        white-space:nowrap;
+        width:auto;
+        padding:9px 11px;
+      }
+
       main { padding:19px 14px; }
+
       header { align-items:flex-start; }
       h1 { font-size:21px; }
       .grid { gap:9px; }
@@ -129,22 +326,52 @@
     }
   </style>
 </head>
+
 <body>
-<div class="layout">
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">OmniFlo</div>
+    <div class="login-tag">BUSINESS CONTROL CENTRE</div>
+
+    <h1>Admin sign in</h1>
+
+    <p>
+      Sign in with your authorised GitHub account
+      to access the OmniFlo administration workspace.
+    </p>
+
+    <button id="loginButton" class="login-button">
+      Continue with GitHub
+    </button>
+
+    <div id="loginMessage" class="login-message">
+      Secure administrator access.
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="dashboard" class="layout" hidden>
+
   <aside>
     <div class="brand">OmniFlo</div>
     <div class="tag">BUSINESS CONTROL CENTRE</div>
 
     <nav class="nav">
       <div class="nav-label">WORKSPACE</div>
+
       <button class="active" data-section="overview">◫ Overview</button>
       <button data-section="rooms">▦ Product rooms</button>
       <button data-section="products">◈ Products</button>
       <button data-section="pricing">＄ Pricing</button>
       <button data-section="assets">▤ Digital assets</button>
       <button data-section="orders">⇄ Sales & orders</button>
+
       <div class="nav-label">CONTENT</div>
       <button id="contentLink">✎ Content management</button>
+
       <div class="nav-label">SYSTEM</div>
       <button data-section="settings">⚙ Settings</button>
     </nav>
@@ -154,44 +381,63 @@
     <header>
       <div>
         <h1 id="pageTitle">Business overview</h1>
-        <p class="sub">Manage your products, digital business and sales.</p>
+        <p class="sub">
+          Manage your products, digital business and sales.
+        </p>
       </div>
-      <span class="status">● Admin workspace</span>
+
+      <div class="header-actions">
+        <span class="status">● Authenticated</span>
+        <button id="logoutButton" class="logout-button">
+          Sign out
+        </button>
+      </div>
     </header>
 
     <section id="overview">
       <div class="grid">
+
         <div class="card">
           <div class="metric-label">Product rooms</div>
           <div class="metric">8</div>
         </div>
+
         <div class="card">
           <div class="metric-label">Products</div>
           <div class="metric">0</div>
         </div>
+
         <div class="card">
           <div class="metric-label">Published products</div>
           <div class="metric">0</div>
         </div>
+
         <div class="card">
           <div class="metric-label">Orders</div>
           <div class="metric">—</div>
         </div>
+
       </div>
 
       <div class="section">
         <div class="section-head">
           <h2>Your product departments</h2>
-          <button class="secondary" data-go="rooms">Manage rooms</button>
+          <button class="secondary" data-go="rooms">
+            Manage rooms
+          </button>
         </div>
+
         <div class="rooms" id="roomGrid"></div>
       </div>
 
       <div class="section">
         <h2>System status</h2>
+
         <div class="notice">
-          Dashboard interface created. Secure authentication and live
-          database connections are the next integration stage.
+          Administrator authentication is connected.
+          Product management, pricing, digital asset management
+          and order management will be connected to the secure
+          database endpoints in the next integration stage.
           No product, payment or customer data is changed by this page.
         </div>
       </div>
@@ -200,10 +446,352 @@
     <section id="otherSection" hidden>
       <div class="notice" id="sectionNotice"></div>
     </section>
+
   </main>
 </div>
 
 <script>
+"use strict";
+
+/* --------------------------------------------------
+   AUTHENTICATION CONFIGURATION
+-------------------------------------------------- */
+
+const WORKER_ORIGIN =
+  "https://omniflo-cms-auth.mwenzagualiathman.workers.dev";
+
+const ADMIN_LOGIN_URL =
+  WORKER_ORIGIN + "/admin/auth";
+
+const ADMIN_TOKEN_KEY =
+  "omniflo_admin_token";
+
+const EXPECTED_ADMIN =
+  "mwenzagualiathman-png";
+
+let authPopup = null;
+let popupMonitor = null;
+let sessionExpiryTimer = null;
+
+
+/* --------------------------------------------------
+   ELEMENT REFERENCES
+-------------------------------------------------- */
+
+const loginScreen =
+  document.getElementById("loginScreen");
+
+const dashboard =
+  document.getElementById("dashboard");
+
+const loginButton =
+  document.getElementById("loginButton");
+
+const loginMessage =
+  document.getElementById("loginMessage");
+
+
+/* --------------------------------------------------
+   TOKEN VALIDATION
+   This is only a browser-side session check.
+   Netlify must independently verify every token.
+-------------------------------------------------- */
+
+function decodeTokenPayload(token) {
+  try {
+    const parts = token.split(".");
+
+    if (parts.length !== 3) {
+      return null;
+    }
+
+    let base64 = parts[1]
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    while (base64.length % 4) {
+      base64 += "=";
+    }
+
+    return JSON.parse(atob(base64));
+  } catch (error) {
+    return null;
+  }
+}
+
+
+function getValidSession(token) {
+  if (!token || typeof token !== "string") {
+    return null;
+  }
+
+  const payload = decodeTokenPayload(token);
+
+  if (!payload) {
+    return null;
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+
+  if (
+    payload.iss !== "omniflo-cms-auth" ||
+    payload.aud !== "omniflo-admin" ||
+    payload.sub !== EXPECTED_ADMIN ||
+    payload.login !== EXPECTED_ADMIN ||
+    !payload.exp ||
+    payload.exp <= now
+  ) {
+    return null;
+  }
+
+  return payload;
+}
+
+
+/* --------------------------------------------------
+   SESSION DISPLAY
+-------------------------------------------------- */
+
+function showLogin(message) {
+  clearTimeout(sessionExpiryTimer);
+
+  dashboard.hidden = true;
+  loginScreen.hidden = false;
+
+  loginButton.disabled = false;
+  loginButton.textContent = "Continue with GitHub";
+
+  loginMessage.textContent =
+    message || "Secure administrator access.";
+}
+
+
+function showDashboard(payload) {
+  loginScreen.hidden = true;
+  dashboard.hidden = false;
+
+  clearTimeout(sessionExpiryTimer);
+
+  const remaining =
+    (payload.exp * 1000) - Date.now();
+
+  sessionExpiryTimer = setTimeout(() => {
+    logout("Your administrator session has expired. Please sign in again.");
+  }, Math.max(remaining, 0));
+}
+
+
+/* --------------------------------------------------
+   LOGIN POPUP
+-------------------------------------------------- */
+
+loginButton.addEventListener("click", () => {
+  loginMessage.textContent =
+    "Opening secure GitHub authentication...";
+
+  loginButton.disabled = true;
+  loginButton.textContent = "Connecting...";
+
+  /*
+    Open synchronously inside the click event
+    to avoid browser popup blocking.
+  */
+
+  authPopup = window.open(
+    ADMIN_LOGIN_URL,
+    "omnifloAdminAuth",
+    "width=600,height=700,resizable=yes,scrollbars=yes"
+  );
+
+  if (!authPopup) {
+    loginMessage.textContent =
+      "The browser blocked the login popup. Allow popups for omniflo.solutions and try again.";
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Continue with GitHub";
+    return;
+  }
+
+  clearInterval(popupMonitor);
+
+  popupMonitor = setInterval(() => {
+    if (authPopup && authPopup.closed) {
+      clearInterval(popupMonitor);
+      popupMonitor = null;
+
+      if (!sessionStorage.getItem(ADMIN_TOKEN_KEY)) {
+        loginMessage.textContent =
+          "Login window closed. You can try again.";
+        loginButton.disabled = false;
+        loginButton.textContent = "Continue with GitHub";
+      }
+    }
+  }, 500);
+});
+
+
+/* --------------------------------------------------
+   RECEIVE AUTHENTICATION RESULT
+-------------------------------------------------- */
+
+window.addEventListener("message", (event) => {
+
+  /*
+    Reject messages from every origin except
+    the exact Cloudflare Worker origin.
+  */
+
+  if (event.origin !== WORKER_ORIGIN) {
+    return;
+  }
+
+  if (!event.data || typeof event.data !== "object") {
+    return;
+  }
+
+  if (event.data.type !== "omniflo:admin:success") {
+    return;
+  }
+
+  const token = event.data.token;
+
+  if (typeof token !== "string") {
+    showLogin("Authentication response was invalid.");
+    return;
+  }
+
+  const payload = getValidSession(token);
+
+  if (!payload) {
+    showLogin("The administrator session could not be validated. Please try again.");
+    return;
+  }
+
+  /*
+    Store only the OmniFlo application session.
+    Never store the GitHub OAuth access token.
+  */
+
+  sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+
+  clearInterval(popupMonitor);
+  popupMonitor = null;
+
+  if (authPopup && !authPopup.closed) {
+    authPopup.close();
+  }
+
+  showDashboard(payload);
+});
+
+
+/* --------------------------------------------------
+   LOGOUT
+-------------------------------------------------- */
+
+function logout(message) {
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+
+  clearTimeout(sessionExpiryTimer);
+
+  if (authPopup && !authPopup.closed) {
+    authPopup.close();
+  }
+
+  clearInterval(popupMonitor);
+  popupMonitor = null;
+
+  showLogin(
+    message || "You have signed out successfully."
+  );
+}
+
+
+document
+  .getElementById("logoutButton")
+  .addEventListener("click", () => {
+    logout("You have signed out successfully.");
+  });
+
+
+/* --------------------------------------------------
+   AUTHENTICATED API REQUEST HELPER
+
+   Use this for future secure Netlify admin functions.
+
+   Example:
+   const response = await omnifloAdminFetch(
+     "/.netlify/functions/admin-products"
+   );
+-------------------------------------------------- */
+
+async function omnifloAdminFetch(url, options = {}) {
+  const token =
+    sessionStorage.getItem(ADMIN_TOKEN_KEY);
+
+  const payload = getValidSession(token);
+
+  if (!payload) {
+    logout("Your session is invalid or expired. Sign in again.");
+    throw new Error("Administrator authentication required.");
+  }
+
+  const headers = new Headers(options.headers || {});
+
+  headers.set("Authorization", "Bearer " + token);
+
+  if (
+    options.body &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    logout("Your administrator session was rejected. Sign in again.");
+    throw new Error("Administrator access denied.");
+  }
+
+  return response;
+}
+
+/*
+  Expose the helper for the dashboard's future modules.
+  Server-side authentication remains mandatory.
+*/
+
+window.omnifloAdminFetch = omnifloAdminFetch;
+
+
+/* --------------------------------------------------
+   RESTORE EXISTING BROWSER SESSION
+-------------------------------------------------- */
+
+function restoreSession() {
+  const token =
+    sessionStorage.getItem(ADMIN_TOKEN_KEY);
+
+  const payload = getValidSession(token);
+
+  if (!payload) {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    showLogin();
+    return;
+  }
+
+  showDashboard(payload);
+}
+
+
+/* --------------------------------------------------
+   PRODUCT ROOMS
+-------------------------------------------------- */
+
 const rooms = [
   ["💻","Software & Applications","Apps, SaaS and software products"],
   ["📚","Ebooks & Digital Guides","Books, guides and workbooks"],
@@ -215,57 +803,92 @@ const rooms = [
   ["📦","Bundles & Collections","Combined products and packages"]
 ];
 
-const roomGrid = document.getElementById("roomGrid");
+const roomGrid =
+  document.getElementById("roomGrid");
+
 rooms.forEach(room => {
   const card = document.createElement("article");
   card.className = "room";
+
   const icon = document.createElement("div");
   icon.className = "room-icon";
   icon.textContent = room[0];
+
   const title = document.createElement("h3");
   title.textContent = room[1];
+
   const desc = document.createElement("p");
   desc.textContent = room[2];
-  card.append(icon,title,desc);
+
+  card.append(icon, title, desc);
   roomGrid.appendChild(card);
 });
 
+
+/* --------------------------------------------------
+   DASHBOARD NAVIGATION
+-------------------------------------------------- */
+
 const titles = {
-  overview:"Business overview",
-  rooms:"Product rooms",
-  products:"Product management",
-  pricing:"Product pricing",
-  assets:"Digital assets",
-  orders:"Sales & orders",
-  settings:"Admin settings"
+  overview: "Business overview",
+  rooms: "Product rooms",
+  products: "Product management",
+  pricing: "Product pricing",
+  assets: "Digital assets",
+  orders: "Sales & orders",
+  settings: "Admin settings"
 };
 
+
 document.querySelectorAll("[data-section]").forEach(button => {
+
   button.addEventListener("click", () => {
+
     const section = button.dataset.section;
-    document.querySelectorAll(".nav button").forEach(item =>
-      item.classList.remove("active")
-    );
+
+    document.querySelectorAll(".nav button").forEach(item => {
+      item.classList.remove("active");
+    });
+
     button.classList.add("active");
-    document.getElementById("overview").hidden = section !== "overview";
-    document.getElementById("otherSection").hidden = section === "overview";
-    document.getElementById("pageTitle").textContent = titles[section];
+
+    document.getElementById("overview").hidden =
+      section !== "overview";
+
+    document.getElementById("otherSection").hidden =
+      section === "overview";
+
+    document.getElementById("pageTitle").textContent =
+      titles[section];
+
     document.getElementById("sectionNotice").textContent =
       section === "rooms"
-      ? "Your eight initial rooms are displayed on the overview. Room creation and editing will be connected to the database next."
-      : "This workspace is being prepared for its secure database integration. Existing products and orders remain unchanged.";
+        ? "Your eight initial rooms are displayed on the overview. Room creation and editing will be connected to the database next."
+        : "This workspace is being prepared for its secure database integration. Existing products and orders remain unchanged.";
   });
 });
+
 
 document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelector('[data-section="rooms"]').click();
+    document
+      .querySelector('[data-section="rooms"]')
+      .click();
   });
 });
+
 
 document.getElementById("contentLink").addEventListener("click", () => {
   window.location.href = "/admin/";
 });
+
+
+/* --------------------------------------------------
+   START APPLICATION
+-------------------------------------------------- */
+
+restoreSession();
+
 </script>
 </body>
 </html>

@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OmniFlo — Product Management</title>
+<style>
+:root {
+  --bg:#0d1017;--panel:#151a24;--panel2:#1c2330;
+  --text:#f4f6fb;--muted:#929bad;--accent:#ed36b8;
+  --line:#293142;--green:#35c995;--red:#ff647c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+[hidden]{display:none!important}
+header{padding:20px 5%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header strong{font-size:21px}
+header a{color:#f4a6df;text-decoration:none;font-size:13px}
+main{max-width:1200px;margin:auto;padding:25px 5% 60px}
+h1{font-size:25px;margin:0 0 7px}
+h2{font-size:18px;margin:0 0 16px}
+p,.muted{color:var(--muted);line-height:1.5}
+.small{font-size:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+input,textarea,select{
+ width:100%;padding:12px;background:#0d121c;color:var(--text);
+ border:1px solid var(--line);border-radius:8px;outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:100px;resize:vertical}
+label{display:block;color:#c8d0dc;font-size:12px;margin:15px 0 7px}
+button{border:0;border-radius:8px;padding:11px 15px;font-weight:700}
+.primary{background:var(--accent);color:white}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}
+.danger{background:#40202b;color:#ffb4c0;border:1px solid #75404c}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:20px;margin:20px 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.full{grid-column:1/-1}
+.room-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.room-option{display:flex;align-items:center;gap:9px;background:#101621;border:1px solid var(--line);padding:11px;border-radius:8px;font-size:13px}
+.room-option input{width:17px;height:17px;accent-color:var(--accent)}
+.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.price-box{background:#101621;border:1px solid var(--line);border-radius:10px;padding:14px}
+.price-box h3{font-size:14px;margin:0 0 8px}
+.price-box label{margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.notice{padding:13px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:13px;line-height:1.5;margin:15px 0}
+.notice.error{border-color:#75404c;color:#ffb4c0}
+.notice.success{border-color:#236c56;color:#80e4c0}
+.product-list{display:grid;gap:12px}
+.product{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:16px;display:flex;justify-content:space-between;gap:15px;align-items:center}
+.product h3{font-size:15px;margin:0 0 6px}
+.product p{font-size:12px;margin:4px 0}
+.product button{white-space:nowrap}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:10px;color:#c8d0dc;margin:3px 4px 0 0}
+.tag.published{color:var(--green);border-color:#236c56}
+.tag.archived{color:#ffb4c0;border-color:#75404c}
+.section-title{margin-top:28px}
+@media(max-width:650px){
+ main{padding:20px 14px 45px}
+ .form-grid,.price-grid,.room-options{grid-template-columns:1fr}
+ .product{align-items:flex-start;flex-direction:column}
+ .product button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <strong>OmniFlo / Products</strong>
+  <a href="/admin-next/">← Back to Control Centre</a>
+</header>
+
+<main>
+  <h1>Product Management</h1>
+  <p class="small">Create, organise, price and publish products across your storefront rooms.</p>
+
+  <div id="message" class="notice">Connecting to the product database...</div>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Search products by name or slug..." style="flex:1;min-width:200px">
+    <button class="primary" id="newProduct">+ Add product</button>
+    <button class="secondary" id="refresh">Refresh</button>
+  </div>
+
+  <section id="formPanel" class="panel" hidden>
+    <h2 id="formHeading">Create a product</h2>
+
+    <form id="productForm">
+      <div class="form-grid">
+
+        <div class="full">
+          <label for="name">Product name *</label>
+          <input id="name" required maxlength="140" placeholder="Example: AI Business Growth Toolkit">
+        </div>
+
+        <div>
+          <label for="slug">Product URL slug *</label>
+          <input id="slug" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="ai-business-growth-toolkit">
+        </div>
+
+        <div>
+          <label for="kind">Product type *</label>
+          <select id="kind" required>
+            <option value="software">Software / Application</option>
+            <option value="ebook">Ebook / Digital guide</option>
+            <option value="template">Template / Business tool</option>
+            <option value="landing_page">Landing page / Website</option>
+            <option value="ai_tool">AI tool / Automation</option>
+            <option value="course">Course / Learning</option>
+            <option value="service">Service / Solution</option>
+            <option value="bundle">Bundle / Collection</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <label for="shortDescription">Short description</label>
+          <input id="shortDescription" maxlength="240" placeholder="A concise customer-facing product summary">
+        </div>
+
+        <div class="full">
+          <label for="fullDescription">Full product description</label>
+          <textarea id="fullDescription" maxlength="12000" placeholder="Explain the problem it solves, what is included and who it is for."></textarea>
+        </div>
+
+        <div class="full">
+          <label>Storefront rooms * — select one or more</label>
+          <div id="roomOptions" class="room-options"></div>
+        </div>
+
+        <div>
+          <label for="coverUrl">Cover image URL (HTTPS)</label>
+          <input id="coverUrl" type="url" placeholder="https://...">
+        </div>
+
+        <div>
+          <label for="externalUrl">External product/demo URL (optional)</label>
+          <input id="externalUrl" type="url" placeholder="https://...">
+        </div>
+
+        <div class="full">
+          <label>Pricing — enter normal amounts, not cents</label>
+          <div class="price-grid">
+            <div class="price-box">
+              <h3>USD pricing</h3>
+              <label for="usdPrice">Selling price (USD)</label>
+              <input id="usdPrice" type="number" min="0" step="0.01" placeholder="19.00">
+              <label for="usdCompare">Compare-at price (optional)</label>
+              <input id="usdCompare" type="number" min="0" step="0.01" placeholder="29.00">
+            </div>
+            <div class="price-box">
+              <h3>KES pricing</h3>
+              <label for="kesPrice">Selling price (KES)</label>
+              <input id="kesPrice" type="number" min="0" step="0.01" placeholder="2500.00">
+              <label for="kesCompare">Compare-at price (optional)</label>
+              <input id="kesCompare" type="number" min="0" step="0.01" placeholder="3500.00">
+            </div>
+          </div>
+          <p class="small">At least one active currency price is required before publishing.</p>
+        </div>
+
+        <div class="full">
+          <label for="assets">Digital assets and previews (one per line)</label>
+          <textarea id="assets" placeholder="downloadable_file|PDF download|https://example.com/product.pdf&#10;preview_image|Product preview|https://example.com/preview.jpg&#10;demo_link|Live demo|https://example.com/demo"></textarea>
+          <p class="small">Format: asset_type | label | HTTPS URL. Supported types: downloadable_file, preview_image, demo_link, documentation.</p>
+        </div>
+
+        <div>
+          <label for="seoTitle">SEO title (max 70 characters)</label>
+          <input id="seoTitle" maxlength="70">
+        </div>
+
+        <div>
+          <label for="seoDescription">SEO description (max 180 characters)</label>
+          <input id="seoDescription" maxlength="180">
+        </div>
+
+        <div>
+          <label for="status">Publication status</label>
+          <select id="status">
+            <option value="draft">Draft — not public</option>
+            <option value="published">Published — visible in storefront</option>
+            <option value="archived">Archived — hidden</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="room-option" style="margin-top:36px">
+            <input id="featured" type="checkbox">
+            Feature this product
+          </label>
+        </div>
+
+        <div class="full">
+          <label for="metadata">Product-specific details (JSON object)</label>
+          <textarea id="metadata" placeholder='{"format":"PDF","pages":40,"delivery":"instant_download"}'>{}</textarea>
+          <p class="small">Use this for details such as software platform, file format, course modules, licence terms or service scope.</p>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="saveButton" type="submit">Save product</button>
+        <button class="secondary" id="cancelButton" type="button">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="section-title">
+    <h2>Products in your catalogue</h2>
+    <div id="productList" class="product-list"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const API_PRODUCTS = "/.netlify/functions/admin-products";
+const API_ROOMS = "/.netlify/functions/admin-rooms";
+const TOKEN_KEY = "omniflo_admin_token";
+const EXPECTED_ADMIN = "mwenzagualiathman-png";
+
+let rooms = [];
+let products = [];
+let editingId = null;
+let busy = false;
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text, type = "") {
+  const box = $("message");
+  box.textContent = text;
+  box.className = "notice" + (type ? " " + type : "");
+}
+
+function tokenPayload(token) {
+  try {
+    const part = token.split(".")[1]
+      .replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part));
+  } catch {
+    return null;
+  }
+}
+
+async function api(url, options = {}) {
+  const token = sessionStorage.getItem(TOKEN_KEY);
+  const payload = token ? tokenPayload(token) : null;
+  const now = Math.floor(Date.now() / 1000);
+
+  if (
+    !payload ||
+    payload.iss !== "omniflo-cms-auth" ||
+    payload.aud !== "omniflo-admin" ||
+    payload.sub !== EXPECTED_ADMIN ||
+    payload.login !== EXPECTED_ADMIN ||
+    !payload.exp ||
+    payload.exp <= now
+  ) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    location.href = "/admin-next/";
+    throw new Error("Your administrator session has expired.");
+  }
+
+  const headers = new Headers(options.headers || {});
+  headers.set("Authorization", "Bearer " + token);
+
+  if (options.body) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    cache: "no-store"
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    location.href = "/admin-next/";
+    throw new Error("Administrator access denied.");
+  }
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "The request failed.");
+  }
+
+  return result;
+}
+
+function escapeText(value) {
+  return String(value ?? "");
+}
+
+function renderRooms(selected = []) {
+  const container = $("roomOptions");
+  container.replaceChildren();
+
+  rooms.filter(room => room.is_active).forEach(room => {
+    const label = document.createElement("label");
+    label.className = "room-option";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = room.id;
+    checkbox.checked = selected.includes(room.id);
+
+    const text = document.createElement("span");
+    text.textContent = (room.icon || "📁") + " " + room.name;
+
+    label.append(checkbox, text);
+    container.appendChild(label);
+  });
+}
+
+function selectedRoomIds() {
+  return Array.from(
+    $("roomOptions").querySelectorAll("input:checked")
+  ).map(input => input.value);
+}
+
+function moneyToMinor(value, label) {
+  if (value === "") return null;
+
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) {
+    throw new Error(label + " must be greater than zero.");
+  }
+
+  const minor = Math.round(number * 100);
+  if (!Number.isSafeInteger(minor)) {
+    throw new Error(label + " is too large.");
+  }
+
+  return minor;
+}
+
+function readPrices() {
+  const prices = [];
+
+  for (const currency of ["USD", "KES"]) {
+    const priceValue = $(currency.toLowerCase() + "Price").value.trim();
+    const compareValue = $(currency.toLowerCase() + "Compare").value.trim();
+
+    if (priceValue === "") {
+      if (compareValue !== "") {
+        throw new Error(currency + " compare-at price needs a selling price.");
+      }
+      continue;
+    }
+
+    const amount = moneyToMinor(priceValue, currency + " selling price");
+    const compare = moneyToMinor(compareValue, currency + " compare-at price");
+
+    if (compare !== null && compare <= amount) {
+      throw new Error(currency + " compare-at price must be higher than the selling price.");
+    }
+
+    prices.push({
+      currency,
+      amount_minor: amount,
+      compare_at_minor: compare,
+      is_active: true
+    });
+  }
+
+  return prices;
+}
+
+function readAssets() {
+  const lines = $("assets").value
+    .split("\n")
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  return lines.map((line, index) => {
+    const parts = line.split("|").map(part => part.trim());
+
+    if (parts.length !== 3) {
+      throw new Error("Asset line " + (index + 1) + " must have three parts separated by |.");
+    }
+
+    const [asset_type, label, external_url] = parts;
+    const allowed = [
+      "preview_image",
+      "downloadable_file",
+      "demo_link",
+      "documentation"
+    ];
+
+    if (!allowed.includes(asset_type)) {
+      throw new Error("Unsupported asset type on line " + (index + 1) + ".");
+    }
+
+    let parsed;
+    try { parsed = new URL(external_url); } catch {
+      throw new Error("Invalid asset URL on line " + (index + 1) + ".");
+    }
+
+    if (parsed.protocol !== "https:") {
+      throw new Error("Asset URLs must use HTTPS.");
+    }
+
+    return {
+      asset_type,
+      label,
+      external_url: parsed.toString(),
+      is_primary: false,
+      sort_order: index
+    };
+  });
+}
+
+function fillForm(product) {
+  editingId = product ? product.id : null;
+
+  $("formHeading").textContent = product ? "Edit product" : "Create a product";
+  $("saveButton").textContent = product ? "Update product" : "Save product";
+
+  $("name").value = product?.name || "";
+  $("slug").value = product?.product_key || "";
+  $("kind").value = product?.product_kind || "ebook";
+  $("shortDescription").value = product?.short_description || "";
+  $("fullDescription").value = product?.full_description || "";
+  $("coverUrl").value = product?.cover_image_url || "";
+  $("externalUrl").value = product?.external_url || "";
+  $("seoTitle").value = product?.seo_title || "";
+  $("seoDescription").value = product?.seo_description || "";
+  $("status").value = product?.status || "draft";
+  $("featured").checked = product?.is_featured === true;
+  $("metadata").value = JSON.stringify(product?.metadata || {}, null, 2);
+
+  const price = currency => {
+    const found = (product?.product_prices || []).find(
+      item => item.currency === currency && item.is_active
+    );
+    return found || null;
+  };
+
+  const usd = price("USD");
+  const kes = price("KES");
+
+  $("usdPrice").value = usd ? (Number(usd.amount_minor) / 100).toFixed(2) : "";
+  $("usdCompare").value = usd?.compare_at_minor ? (Number(usd.compare_at_minor) / 100).toFixed(2) : "";
+  $("kesPrice").value = kes ? (Number(kes.amount_minor) / 100).toFixed(2) : "";
+  $("kesCompare").value = kes?.compare_at_minor ? (Number(kes.compare_at_minor) / 100).toFixed(2) : "";
+
+  const selected = (product?.product_room_assignments || [])
+    .map(item => item.room_id);
+
+  renderRooms(selected);
+
+  $("assets").value = (product?.product_assets || [])
+    .filter(asset => asset.external_url)
+    .map(asset => [
+      asset.asset_type,
+      asset.label || asset.asset_type,
+      asset.external_url
+    ].join("|"))
+    .join("\n");
+
+  $("formPanel").hidden = false;
+  $("formPanel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function clearForm() {
+  editingId = null;
+  $("productForm").reset();
+  $("metadata").value = "{}";
+  $("formHeading").textContent = "Create a product";
+  $("saveButton").textContent = "Save product";
+  renderRooms([]);
+  $("formPanel").hidden = true;
+}
+
+function renderProducts() {
+  const container = $("productList");
+  container.replaceChildren();
+
+  const query = $("search").value.trim().toLowerCase();
+
+  const filtered = products.filter(product =>
+    (product.name || "").toLowerCase().includes(query) ||
+    (product.product_key || "").toLowerCase().includes(query)
+  );
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "notice";
+    empty.textContent = query
+      ? "No products match your search."
+      : "No products yet. Add your first product to begin building the catalogue.";
+    container.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const details = document.createElement("div");
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const slug = document.createElement("p");
+    slug.textContent = product.product_key;
+
+    const status = document.createElement("span");
+    status.className = "tag " + product.status;
+    status.textContent = product.status.toUpperCase();
+
+    const kind = document.createElement("span");
+    kind.className = "tag";
+    kind.textContent = product.product_kind;
+
+    const roomNames = (product.product_room_assignments || [])
+      .map(item => item.product_rooms?.name)
+      .filter(Boolean);
+
+    const roomTag = document.createElement("p");
+    roomTag.textContent = "Rooms: " + (roomNames.join(", ") || "Not assigned");
+
+    const priceText = (product.product_prices || [])
+      .filter(item => item.is_active)
+      .map(item => item.currency + " " + (Number(item.amount_minor) / 100).toFixed(2))
+      .join(" · ");
+
+    const price = document.createElement("p");
+    price.textContent = "Prices: " + (priceText || "Not set");
+
+    details.append(title, slug, status, kind, roomTag, price);
+
+    const edit = document.createElement("button");
+    edit.className = "secondary";
+    edit.textContent = "Edit product";
+    edit.addEventListener("click", () => fillForm(product));
+
+    card.append(details, edit);
+    container.appendChild(card);
+  });
+}
+
+async function loadAll() {
+  if (busy) return;
+  busy = true;
+  $("refresh").disabled = true;
+
+  try {
+    showMessage("Loading products and rooms...");
+
+    const [roomResult, productResult] = await Promise.all([
+      api(API_ROOMS),
+      api(API_PRODUCTS)
+    ]);
+
+    rooms = Array.isArray(roomResult.rooms) ? roomResult.rooms : [];
+    products = Array.isArray(productResult.products) ? productResult.products : [];
+
+    renderRooms();
+    renderProducts();
+
+    showMessage(
+      products.length + " products and " + rooms.length + " rooms loaded.",
+      "success"
+    );
+  } catch (error) {
+    showMessage(error.message || "Could not load the catalogue.", "error");
+  } finally {
+    busy = false;
+    $("refresh").disabled = false;
+  }
+}
+
+$("name").addEventListener("input", () => {
+  if (editingId) return;
+  $("slug").value = $("name").value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+});
+
+$("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (busy) return;
+
+  try {
+    const name = $("name").value.trim();
+    const slug = $("slug").value.trim();
+
+    if (!name || !slug) throw new Error("Product name and URL slug are required.");
+
+    const room_ids = selectedRoomIds();
+    if (!room_ids.length) throw new Error("Assign this product to at least one active room.");
+
+    const prices = readPrices();
+    const assets = readAssets();
+
+    const metadataText = $("metadata").value.trim() || "{}";
+    let metadata;
+
+    try { metadata = JSON.parse(metadataText); } catch {
+      throw new Error("Product-specific details must be valid JSON.");
+    }
+
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
+      throw new Error("Product-specific details must be a JSON object.");
+    }
+
+    const body = {
+      name,
+      product_key: slug,
+      product_kind: $("kind").value,
+      short_description: $("shortDescription").value.trim(),
+      full_description: $("fullDescription").value.trim(),
+      room_ids,
+      prices,
+      assets,
+      cover_image_url: $("coverUrl").value.trim(),
+      external_url: $("externalUrl").value.trim(),
+      seo_title: $("seoTitle").value.trim(),
+      seo_description: $("seoDescription").value.trim(),
+      status: $("status").value,
+      is_featured: $("featured").checked,
+      metadata
+    };
+
+    if (body.status === "published" && !prices.length) {
+      throw new Error("Add at least one price before publishing.");
+    }
+
+    busy = true;
+    $("saveButton").disabled = true;
+    showMessage(editingId ? "Updating product..." : "Creating product...");
+
+    const url = editingId
+      ? API_PRODUCTS + "?id=" + encodeURIComponent(editingId)
+      : API_PRODUCTS;
+
+    const result = await api(url, {
+      method: editingId ? "PATCH" : "POST",
+      body: JSON.stringify(body)
+    });
+
+    const saved = result.product;
+
+    showMessage(
+      "Product " + (saved?.name || name) + " saved successfully.",
+      "success"
+    );
+
+    clearForm();
+    await loadAll();
+
+  } catch (error) {
+    showMessage(error.message || "Could not save product.", "error");
+  } finally {
+    busy = false;
+    $("saveButton").disabled = false;
+  }
+});
+
+$("newProduct").addEventListener("click", () => fillForm(null));
+$("cancelButton").addEventListener("click", clearForm);
+$("refresh").addEventListener("click", loadAll);
+$("search").addEventListener("input", renderProducts);
+
+loadAll();
+</script>
+</body>
+</html>

@@ -2,13 +2,156 @@
 const { getSupabaseAdmin } = require("../lib/supabase");
 const { getProduct } = require("../lib/product-catalog");
 
-exports.handler = async (event) => {
+const BUCKET = "omniflo-digital-products";
+const DOWNLOAD_EXPIRY = 600;
+
+function response(statusCode, payload) {
+  return {
+    statusCode,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    },
+    body: JSON.stringify(payload)
+  };
+}
+
+function parseMetadata(value) {
+  if (!value) return {};
+
+  if (typeof value === "object") {
+    return value;
+  }
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
+
+async function verifyWithPaystack(reference, secretKey) {
+  const result = await fetch(
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${secretKey}`
+      }
+    }
+  );
+
+  const payload = await result.json();
+
+  if (!result.ok || !payload.status || !payload.data) {
+    throw new Error("Paystack transaction verification is unavailable.");
+  }
+
+  return payload.data;
+}
+
+async function getDashboardProduct(supabase, productId) {
+  const { data, error } = await supabase
+    .from("products")
+    .select(`
+      id,
+      name,
+      fulfilment_type,
+      product_assets(
+        id,
+        asset_type,
+        label,
+        bucket_name,
+        object_path,
+        external_url,
+        mime_type,
+        file_size_bytes,
+        sort_order
+      )
+    `)
+    .eq("id", productId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data;
+}
+
+async function markOrderPaid(supabase, order, transaction) {
+  // Do not allow a successful verification request to reverse a refund.
+  const { data, error } = await supabase
+    .from("omniflo_orders")
+    .update({
+      payment_status: "paid",
+      paid_at: transaction.paid_at || new Date().toISOString(),
+      fulfilment_status: "processing"
+    })
+    .eq("id", order.id)
+    .neq("payment_status", "refunded")
+    .select("id,payment_status,fulfilment_status")
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!data || data.payment_status !== "paid") {
+    return false;
+  }
+
+  return true;
+}
+
+async function createPrivateDownload(supabase, asset, productId) {
+  if (
+    !asset ||
+    asset.asset_type !== "downloadable_file" ||
+    asset.bucket_name !== BUCKET ||
+    typeof asset.object_path !== "string" ||
+    !asset.object_path.startsWith(`${productId}/`) ||
+    asset.object_path.includes("..") ||
+    asset.object_path.includes("\\")
+  ) {
+    return null;
+  }
+
+  const { data, error } = await supabase
+    .storage
+    .from(BUCKET)
+    .createSignedUrl(
+      asset.object_path,
+      DOWNLOAD_EXPIRY,
+      { download: true }
+    );
+
+  if (error) {
+    console.error("Private download signing failed:", error.message);
+    return null;
+  }
+
+  return data?.signedUrl || null;
+}
+
+async function markFulfilled(supabase, orderId) {
+  const { error } = await supabase
+    .from("omniflo_orders")
+    .update({
+      fulfilment_status: "fulfilled"
+    })
+    .eq("id", orderId)
+    .eq("payment_status", "paid");
+
+  if (error) throw error;
+}
+
+exports.handler = async event => {
   if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Method not allowed" })
-    };
+    return response(405, {
+      error: "Method not allowed."
+    });
   }
 
   try {
@@ -18,212 +161,263 @@ exports.handler = async (event) => {
       throw new Error("Payment service is not configured.");
     }
 
-    const { reference } = JSON.parse(event.body || "{}");
+    let body;
+
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return response(400, {
+        error: "Invalid request body."
+      });
+    }
+
+    const reference = body.reference;
 
     if (
       typeof reference !== "string" ||
       !/^OF-[a-f0-9]{32}$/i.test(reference)
     ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Invalid transaction reference." })
-      };
+      return response(400, {
+        error: "Invalid transaction reference."
+      });
     }
 
-    // Ask Paystack directly whether this transaction succeeded.
-    const response = await fetch(
-      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${secretKey}`
-        }
-      }
+    // 1. Verify payment directly with Paystack.
+    const transaction = await verifyWithPaystack(
+      reference,
+      secretKey
     );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.status || !result.data) {
-      return {
-        statusCode: 502,
-        body: JSON.stringify({
-          error: "Unable to verify payment. Please try again."
-        })
-      };
-    }
-
-    const transaction = result.data;
 
     if (
       transaction.reference !== reference ||
       transaction.status !== "success"
     ) {
-      return {
-        statusCode: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          verified: false,
-          payment_status: transaction.status || "unknown"
-        })
-      };
+      return response(200, {
+        verified: false,
+        payment_status: transaction.status || "unknown"
+      });
     }
 
     const supabase = getSupabaseAdmin();
 
-    // Find the original order created during checkout.
+    // 2. Find the original order.
     const { data: order, error: orderError } = await supabase
       .from("omniflo_orders")
       .select("*")
       .eq("payment_reference", reference)
-      .single();
+      .maybeSingle();
 
-    if (orderError || !order) {
-      return {
-        statusCode: 404,
-        body: JSON.stringify({ error: "Payment order not found." })
-      };
+    if (orderError) throw orderError;
+
+    if (!order) {
+      return response(404, {
+        error: "Payment order not found."
+      });
     }
 
-    // Check the transaction against the database order.
+    if (order.payment_status === "refunded") {
+      return response(409, {
+        error: "This order has been refunded. Download delivery is unavailable."
+      });
+    }
+
+    if (order.payment_provider !== "paystack") {
+      return response(400, {
+        error: "Payment provider does not match this order."
+      });
+    }
+
+    // 3. Match Paystack transaction details to the stored order.
     const transactionEmail =
       transaction.customer?.email?.trim().toLowerCase();
+
+    const orderEmail =
+      String(order.customer_email || "").trim().toLowerCase();
 
     if (
       Number(transaction.amount) !== Number(order.amount_minor) ||
       transaction.currency !== order.currency ||
-      transactionEmail !== order.customer_email.toLowerCase()
+      !transactionEmail ||
+      transactionEmail !== orderEmail
     ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          error: "Payment details do not match the order."
-        })
-      };
+      return response(400, {
+        error: "Payment details do not match the order."
+      });
     }
 
-    // Confirm the product is still in the server-side catalogue.
-    const product = getProduct(order.product_id, order.currency);
-
-    if (
-      !product ||
-      product.amountMinor !== Number(order.amount_minor) ||
-      product.name !== order.product_name ||
-      product.type !== order.product_type
-    ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          error: "Product or order details could not be confirmed."
-        })
-      };
-    }
-
-    // Check the order identifier included in Paystack metadata.
-    let metadata = transaction.metadata || {};
-
-    if (typeof metadata === "string") {
-      try {
-        metadata = JSON.parse(metadata);
-      } catch {
-        metadata = {};
-      }
-    }
+    // 4. Check the order identifier in Paystack metadata when present.
+    const metadata = parseMetadata(transaction.metadata);
 
     if (
       metadata.order_id &&
       metadata.order_id !== order.id
     ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Order reference mismatch." })
-      };
+      return response(400, {
+        error: "Order reference mismatch."
+      });
     }
 
-    // Record the verified payment.
-    const { error: updateError } = await supabase
-      .from("omniflo_orders")
-      .update({
+    let productType = order.product_type;
+    let dashboardProduct = null;
+    let legacyProduct = null;
+
+    // 5. Resolve the product using the database link when available.
+    if (order.catalog_product_id) {
+      dashboardProduct = await getDashboardProduct(
+        supabase,
+        order.catalog_product_id
+      );
+
+      if (!dashboardProduct) {
+        return response(404, {
+          error: "The purchased catalogue product could not be found."
+        });
+      }
+
+      if (
+        dashboardProduct.fulfilment_type !== order.product_type
+      ) {
+        return response(409, {
+          error: "The order and product fulfilment types do not match."
+        });
+      }
+
+      productType = dashboardProduct.fulfilment_type;
+
+    } else {
+      // Compatibility for existing orders using the original static catalogue.
+      legacyProduct = getProduct(
+        order.product_id,
+        order.currency
+      );
+
+      if (
+        !legacyProduct ||
+        legacyProduct.amountMinor !== Number(order.amount_minor) ||
+        legacyProduct.name !== order.product_name ||
+        legacyProduct.type !== order.product_type
+      ) {
+        return response(400, {
+          error: "Product or order details could not be confirmed."
+        });
+      }
+
+      productType = legacyProduct.type;
+    }
+
+    // 6. Record verified payment. Never issue a download before this succeeds.
+    const paid = await markOrderPaid(
+      supabase,
+      order,
+      transaction
+    );
+
+    if (!paid) {
+      return response(409, {
+        error: "The order could not be marked as paid. Please contact support."
+      });
+    }
+
+    // 7. Services and software require their own fulfilment workflow.
+    if (productType !== "digital_product") {
+      return response(200, {
+        verified: true,
         payment_status: "paid",
-        paid_at: transaction.paid_at || new Date().toISOString(),
-        fulfilment_status:
-          product.type === "digital_product" ? "processing" : "processing"
-      })
-      .eq("id", order.id);
-
-    if (updateError) {
-      throw new Error("Unable to update the verified order.");
+        fulfilment_status: "processing",
+        order_number: order.order_number,
+        product: order.product_name,
+        currency: order.currency,
+        message: "Payment confirmed. Your product is being prepared."
+      });
     }
 
-    // Deliver the digital product through a temporary private URL.
-    if (product.id === "sell-more-with-whatsapp") {
+    let downloadUrl = null;
+
+    // 8. Resolve the correct private asset for dashboard products.
+    if (dashboardProduct) {
+      const downloadableAssets = (
+        dashboardProduct.product_assets || []
+      )
+        .filter(asset =>
+          asset.asset_type === "downloadable_file" &&
+          asset.bucket_name === BUCKET &&
+          asset.object_path
+        )
+        .sort((a, b) =>
+          Number(a.sort_order || 0) -
+          Number(b.sort_order || 0)
+        );
+
+      if (downloadableAssets.length) {
+        downloadUrl = await createPrivateDownload(
+          supabase,
+          downloadableAssets[0],
+          dashboardProduct.id
+        );
+      }
+
+    } else if (
+      legacyProduct &&
+      legacyProduct.id === "sell-more-with-whatsapp"
+    ) {
+      // Preserve the existing legacy product delivery configuration.
       const bucket =
-        process.env.SUPABASE_DIGITAL_PRODUCTS_BUCKET ||
-        "omniflo-digital-products";
+        process.env.SUPABASE_DIGITAL_PRODUCTS_BUCKET || BUCKET;
 
       const filePath =
         process.env.SELL_MORE_WHATSAPP_FILE_PATH ||
         "sell-more-with-whatsapp.pdf";
 
-      const { data: file, error: fileError } = await supabase
+      const { data, error } = await supabase
         .storage
         .from(bucket)
-        .createSignedUrl(filePath, 600);
+        .createSignedUrl(
+          filePath,
+          DOWNLOAD_EXPIRY,
+          { download: true }
+        );
 
-      if (!fileError && file?.signedUrl) {
-        await supabase
-          .from("omniflo_orders")
-          .update({ fulfilment_status: "fulfilled" })
-          .eq("id", order.id);
-
-        return {
-          statusCode: 200,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            verified: true,
-            payment_status: "paid",
-            order_number: order.order_number,
-            product: product.name,
-            currency: order.currency,
-            download_url: file.signedUrl,
-            download_expires_in: 600
-          })
-        };
+      if (!error) {
+        downloadUrl = data?.signedUrl || null;
       }
-
-      // Payment remains paid; delivery can be retried after storage setup.
-      return {
-        statusCode: 200,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          verified: true,
-          payment_status: "paid",
-          order_number: order.order_number,
-          product: product.name,
-          delivery_pending: true,
-          message: "Payment confirmed. Digital delivery is being prepared."
-        })
-      };
     }
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    // 9. Issue the temporary link only after successful payment verification.
+    if (downloadUrl) {
+      await markFulfilled(supabase, order.id);
+
+      return response(200, {
         verified: true,
         payment_status: "paid",
+        fulfilment_status: "fulfilled",
         order_number: order.order_number,
-        product: product.name,
-        currency: order.currency
-      })
-    };
+        product: order.product_name,
+        currency: order.currency,
+        download_url: downloadUrl,
+        download_expires_in: DOWNLOAD_EXPIRY
+      });
+    }
+
+    // The order remains paid, but delivery must be resolved before fulfilment.
+    return response(200, {
+      verified: true,
+      payment_status: "paid",
+      fulfilment_status: "processing",
+      order_number: order.order_number,
+      product: order.product_name,
+      currency: order.currency,
+      delivery_pending: true,
+      message: "Payment confirmed. Your digital delivery is being prepared."
+    });
 
   } catch (error) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        error: "Payment verification failed. Please try again."
-      })
-    };
+    console.error(
+      "verify-payment error:",
+      error.message
+    );
+
+    return response(500, {
+      error: "Payment verification failed. Please try again."
+    });
   }
 };

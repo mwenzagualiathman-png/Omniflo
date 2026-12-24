@@ -657,7 +657,8 @@ $("productForm").addEventListener("submit", async event => {
       "success"
     );
 
-    clearForm();
+        clearForm();
+    busy = false;
     await loadAll();
 
   } catch (error) {

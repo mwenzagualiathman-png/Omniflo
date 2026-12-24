@@ -27,6 +27,9 @@ const ASSET_TYPES = new Set([
   "documentation"
 ]);
 
+const PRODUCT_SELECT =
+  "id,product_key,name,short_description,full_description,product_kind,fulfilment_type,status,cover_image_url,external_url,is_featured,seo_title,seo_description,metadata,created_at,updated_at,product_room_assignments(room_id,sort_order,product_rooms(id,name,slug,icon,is_active)),product_prices(id,currency,amount_minor,compare_at_minor,is_active),product_assets(id,asset_type,label,external_url,mime_type,file_size_bytes,is_primary,sort_order)";
+
 function response(statusCode, payload) {
   return {
     statusCode,
@@ -182,106 +185,6 @@ function validateAssets(assets) {
   return result;
 }
 
-async function getRooms(supabase, roomIds) {
-  if (!roomIds.length) return [];
-
-  const { data, error } = await supabase
-    .from("product_rooms")
-    .select("id,is_active")
-    .in("id", roomIds);
-
-  if (error) throw error;
-
-  if (
-    !data ||
-    data.length !== roomIds.length ||
-    data.some(room => !room.is_active)
-  ) {
-    return null;
-  }
-
-  return data;
-}
-
-async function saveRelations(
-  supabase,
-  productId,
-  rooms,
-  prices,
-  assets
-) {
-  const { error: roomDeleteError } = await supabase
-    .from("product_room_assignments")
-    .delete()
-    .eq("product_id", productId);
-
-  if (roomDeleteError) throw roomDeleteError;
-
-  if (rooms.length) {
-    const { error } = await supabase
-      .from("product_room_assignments")
-      .insert(
-        rooms.map((roomId, index) => ({
-          product_id: productId,
-          room_id: roomId,
-          sort_order: index
-        }))
-      );
-
-    if (error) throw error;
-  }
-
-  const { error: deactivateError } = await supabase
-    .from("product_prices")
-    .update({
-      is_active: false,
-      updated_at: new Date().toISOString()
-    })
-    .eq("product_id", productId);
-
-  if (deactivateError) throw deactivateError;
-
-  if (prices.length) {
-    const { error } = await supabase
-      .from("product_prices")
-      .upsert(
-        prices.map(price => ({
-          product_id: productId,
-          ...price,
-          updated_at: new Date().toISOString()
-        })),
-        {
-          onConflict: "product_id,currency"
-        }
-      );
-
-    if (error) throw error;
-  }
-
-  const { error: assetDeleteError } = await supabase
-    .from("product_assets")
-    .delete()
-    .eq("product_id", productId);
-
-  if (assetDeleteError) throw assetDeleteError;
-
-  if (assets.length) {
-    const { error } = await supabase
-      .from("product_assets")
-      .insert(
-        assets.map(asset => ({
-          product_id: productId,
-          ...asset
-        }))
-      );
-
-    if (error) throw error;
-  }
-}
-
-const PRODUCT_SELECT =
-  "id,product_key,name,short_description,full_description,product_kind,fulfilment_type,status,cover_image_url,external_url,is_featured,seo_title,seo_description,metadata,created_at,updated_at,product_room_assignments(room_id,sort_order,product_rooms(id,name,slug,icon,is_active)),product_prices(id,currency,amount_minor,compare_at_minor,is_active),product_assets(id,asset_type,label,external_url,mime_type,file_size_bytes,is_primary,sort_order)";
-
 exports.handler = async event => {
   const auth = requireAdmin(event);
 
@@ -292,9 +195,12 @@ exports.handler = async event => {
   }
 
   const method = event.httpMethod || "GET";
-  const supabase = getSupabaseAdmin();
+
+  let supabase;
 
   try {
+    supabase = getSupabaseAdmin();
+
     if (method === "GET") {
       const { data, error } = await supabase
         .from("products")
@@ -421,17 +327,6 @@ exports.handler = async event => {
       });
     }
 
-    const activeRooms = await getRooms(
-      supabase,
-      rooms
-    );
-
-    if (activeRooms === null) {
-      return response(400, {
-        error: "Choose only active product rooms."
-      });
-    }
-
     const productFields = {
       product_key: keyInput,
       name,
@@ -449,71 +344,68 @@ exports.handler = async event => {
         body.metadata &&
         typeof body.metadata === "object"
           ? body.metadata
-          : {},
-      updated_at: new Date().toISOString()
+          : {}
     };
 
-    let product;
-
-    if (!isUpdate) {
-      const { data, error } = await supabase
-        .from("products")
-        .insert(productFields)
-        .select("id,product_key,name,status")
-        .single();
-
-      if (error) {
-        if (error.code === "23505") {
-          return response(409, {
-            error: "That product URL slug is already in use."
-          });
+    // All product and related-record changes happen in one
+    // PostgreSQL transaction through the Supabase RPC.
+    const { data: productId, error: saveError } =
+      await supabase.rpc(
+        "admin_save_product_transaction",
+        {
+          p_product_id: isUpdate ? id : null,
+          p_product_fields: productFields,
+          p_room_ids: rooms,
+          p_prices: prices,
+          p_assets: assets
         }
+      );
 
-        throw error;
+    if (saveError) {
+      if (saveError.code === "23505") {
+        return response(409, {
+          error: "That product URL slug is already in use."
+        });
       }
 
-      product = data;
-    } else {
-      const { data, error } = await supabase
-        .from("products")
-        .update(productFields)
-        .eq("id", id)
-        .select("id,product_key,name,status")
-        .maybeSingle();
-
-      if (error) {
-        if (error.code === "23505") {
-          return response(409, {
-            error: "That product URL slug is already in use."
-          });
-        }
-
-        throw error;
-      }
-
-      if (!data) {
+      if (
+        saveError.message &&
+        saveError.message.includes("Product not found")
+      ) {
         return response(404, {
           error: "Product not found."
         });
       }
 
-      product = data;
+      if (
+        saveError.message &&
+        (
+          saveError.message.includes("selected product rooms") ||
+          saveError.message.includes("Product fields") ||
+          saveError.message.includes("Prices must") ||
+          saveError.message.includes("Assets must")
+        )
+      ) {
+        return response(400, {
+          error: saveError.message
+        });
+      }
+
+      throw saveError;
     }
 
-    await saveRelations(
-      supabase,
-      product.id,
-      rooms,
-      prices,
-      assets
-    );
+    if (!productId || !validId(productId)) {
+      throw new Error(
+        "The database did not return a valid saved product ID."
+      );
+    }
 
-    const { data: complete, error: readError } =
-      await supabase
-        .from("products")
-        .select(PRODUCT_SELECT)
-        .eq("id", product.id)
-        .single();
+    // Read the complete saved product after the transaction commits.
+    const { data: complete, error: readError } = await supabase
+      .from("products")
+      .select(PRODUCT_SELECT)
+      .eq("id", productId)
+      .single();
 
     if (readError) throw readError;
 

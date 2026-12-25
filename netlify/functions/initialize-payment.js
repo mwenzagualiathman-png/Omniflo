@@ -3,62 +3,222 @@ const crypto = require("crypto");
 const { getSupabaseAdmin } = require("../lib/supabase");
 const { getProduct } = require("../lib/product-catalog");
 
-exports.handler = async (event) => {
-  if (event.httpMethod !== "POST") {
+const CURRENCIES = new Set(["USD", "KES"]);
+
+function response(statusCode, payload) {
+  return {
+    statusCode,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    },
+    body: JSON.stringify(payload)
+  };
+}
+
+function validEmail(value) {
+  return typeof value === "string" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function validUuid(value) {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+async function getPublishedProduct(supabase, productId, currency) {
+  let query = supabase
+    .from("products")
+    .select(`
+      id,
+      product_key,
+      name,
+      fulfilment_type,
+      status,
+      product_prices (
+        currency,
+        amount_minor,
+        is_active
+      ),
+      product_room_assignments (
+        room_id,
+        product_rooms (
+          id,
+          is_active
+        )
+      )
+    `);
+
+  query = validUuid(productId)
+    ? query.eq("id", productId)
+    : query.eq("product_key", productId);
+
+  const { data: product, error } = await query.maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  // A genuine database miss is the only condition that permits
+  // the legacy product catalogue to be checked.
+  if (!product) {
+    return { notFound: true };
+  }
+
+  // Existing database products must pass every publication check.
+  if (product.status !== "published") {
     return {
-      statusCode: 405,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Method not allowed" })
+      error: "This product is not available for purchase."
     };
+  }
+
+  const activeRoom = (product.product_room_assignments || [])
+    .some(assignment => {
+      const room = Array.isArray(assignment.product_rooms)
+        ? assignment.product_rooms[0]
+        : assignment.product_rooms;
+
+      return room && room.is_active === true;
+    });
+
+  if (!activeRoom) {
+    return {
+      error: "This product is not currently available in a storefront room."
+    };
+  }
+
+  const price = (product.product_prices || []).find(item =>
+    item.currency === currency &&
+    item.is_active === true
+  );
+
+  if (
+    !price ||
+    !Number.isSafeInteger(Number(price.amount_minor)) ||
+    Number(price.amount_minor) <= 0
+  ) {
+    return {
+      error: "This product has no active price in the selected currency."
+    };
+  }
+
+  return {
+    product: {
+      id: product.id,
+      productKey: product.product_key,
+      name: product.name,
+      type: product.fulfilment_type,
+      currency,
+      amountMinor: Number(price.amount_minor)
+    }
+  };
+}
+
+async function initializePaystack({
+  email,
+  product,
+  order,
+  name,
+  secretKey
+}) {
+  const responseFromPaystack = await fetch(
+    "https://api.paystack.co/transaction/initialize",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email,
+        amount: product.amountMinor,
+        currency: product.currency,
+        reference: order.reference,
+        callback_url:
+          "https://omniflo.solutions/payment/callback/",
+        metadata: {
+          order_id: order.id,
+          order_number: order.orderNumber,
+          product_id: product.id,
+          product_name: product.name,
+          product_type: product.type,
+          customer_name: name,
+          ...(product.catalogProductId
+            ? {
+                catalog_product_id: product.catalogProductId
+              }
+            : {})
+        }
+      })
+    }
+  );
+
+  const result = await responseFromPaystack.json();
+
+  if (!responseFromPaystack.ok || !result.status || !result.data) {
+    throw new Error("Paystack could not initialize the payment.");
+  }
+
+  return result.data;
+}
+
+exports.handler = async event => {
+  if (event.httpMethod !== "POST") {
+    return response(405, {
+      error: "Method not allowed."
+    });
   }
 
   let orderId = null;
 
   try {
-    if (!process.env.PAYSTACK_SECRET_KEY) {
+    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+
+    if (!secretKey) {
       throw new Error("Payment gateway is not configured.");
     }
 
-    const {
-      productId,
-      customerEmail,
-      customerName,
-      currency = "USD"
-    } = JSON.parse(event.body || "{}");
+    let body;
+
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return response(400, {
+        error: "Invalid request body."
+      });
+    }
+
+    const productId =
+      body.catalogProductId ||
+      body.productId;
+
+    const normalizedProductId =
+      typeof productId === "string"
+        ? productId.trim()
+        : "";
+
+    const currency = String(body.currency || "USD").toUpperCase();
+    const customerEmail = body.customerEmail;
+    const customerName = body.customerName;
 
     if (
-      typeof productId !== "string" ||
-      typeof currency !== "string"
+      !normalizedProductId ||
+      !CURRENCIES.has(currency)
     ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Invalid product or currency." })
-      };
-    }
-
-    const product = getProduct(productId, currency);
-
-    if (!product) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          error: "This product or currency is not available."
-        })
-      };
+      return response(400, {
+        error: "Invalid product or currency."
+      });
     }
 
     if (
-      typeof customerEmail !== "string" ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim()) ||
+      !validEmail(customerEmail) ||
       typeof customerName !== "string" ||
-      customerName.trim().length < 2
+      customerName.trim().length < 2 ||
+      customerName.trim().length > 140
     ) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({
-          error: "Please provide a valid name and email address."
-        })
-      };
+      return response(400, {
+        error: "Please provide a valid name and email address."
+      });
     }
 
     const email = customerEmail.trim().toLowerCase();
@@ -66,32 +226,93 @@ exports.handler = async (event) => {
 
     const supabase = getSupabaseAdmin();
 
-    const reference = `OF-${crypto.randomBytes(16).toString("hex")}`;
+    let product;
+    let catalogProductId = null;
+
+    // First, check the database catalogue.
+    const catalogueResult = await getPublishedProduct(
+      supabase,
+      normalizedProductId,
+      currency
+    );
+
+    if (catalogueResult.notFound === true) {
+      // Only genuine database misses may use the legacy catalogue.
+      // UUIDs are reserved for database product IDs.
+      if (validUuid(normalizedProductId)) {
+        return response(400, {
+          error: "This product is not available for purchase."
+        });
+      }
+
+      const legacyProduct = getProduct(
+        normalizedProductId,
+        currency
+      );
+
+      if (!legacyProduct) {
+        return response(400, {
+          error: "This product or currency is not available."
+        });
+      }
+
+      product = legacyProduct;
+
+    } else if (catalogueResult.error) {
+      // Existing database products that fail publication checks
+      // must never fall back to legacy catalogue pricing.
+      return response(400, {
+        error: catalogueResult.error
+      });
+
+    } else {
+      product = catalogueResult.product;
+      catalogProductId = product.id;
+      product.catalogProductId = catalogProductId;
+    }
+
+    // The amount always comes from a trusted server-side catalogue.
+    if (
+      !Number.isSafeInteger(product.amountMinor) ||
+      product.amountMinor <= 0
+    ) {
+      throw new Error("Invalid server-side product price.");
+    }
+
+    const reference =
+      `OF-${crypto.randomBytes(16).toString("hex")}`;
 
     const orderNumber =
       `OF-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
-    // Save the pending order before contacting Paystack.
+    // Create a pending order using the server-resolved price.
+    const orderFields = {
+      order_number: orderNumber,
+      customer_name: name,
+      customer_email: email,
+      product_id: product.productKey || product.id,
+      product_name: product.name,
+      product_type: product.type,
+      amount_minor: product.amountMinor,
+      currency: product.currency,
+      payment_provider: "paystack",
+      payment_reference: reference,
+      payment_status: "pending",
+      fulfilment_status: "pending",
+      metadata: {
+        source: "omniflo_website",
+        catalogue_product: Boolean(catalogProductId)
+      }
+    };
+
+    if (catalogProductId) {
+      orderFields.catalog_product_id = catalogProductId;
+    }
+
     const { data: order, error: orderError } = await supabase
       .from("omniflo_orders")
-      .insert({
-        order_number: orderNumber,
-        customer_name: name,
-        customer_email: email,
-        product_id: product.id,
-        product_name: product.name,
-        product_type: product.type,
-        amount_minor: product.amountMinor,
-        currency: product.currency,
-        payment_provider: "paystack",
-        payment_reference: reference,
-        payment_status: "pending",
-        fulfilment_status: "pending",
-        metadata: {
-          source: "omniflo_website"
-        }
-      })
-      .select("id, order_number")
+      .insert(orderFields)
+      .select("id,order_number")
       .single();
 
     if (orderError || !order) {
@@ -100,71 +321,57 @@ exports.handler = async (event) => {
 
     orderId = order.id;
 
-    // Initialize payment using the trusted server-side price.
-    const response = await fetch(
-      "https://api.paystack.co/transaction/initialize",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          email,
-          amount: product.amountMinor,
-          currency: product.currency,
-          reference,
-          callback_url:
-            "https://omniflo.solutions/payment/callback/",
-          metadata: {
-            order_id: order.id,
-            order_number: order.order_number,
-            product_id: product.id,
-            product_name: product.name,
-            product_type: product.type,
-            customer_name: name
-          }
-        })
-      }
-    );
+    const paystackData = await initializePaystack({
+      email,
+      product: {
+        ...product,
+        catalogProductId
+      },
+      order: {
+        id: order.id,
+        orderNumber: order.order_number,
+        reference
+      },
+      name,
+      secretKey
+    });
 
-    const result = await response.json();
-
-    if (!response.ok || !result.status) {
-      await supabase
-        .from("omniflo_orders")
-        .update({
-          payment_status: "failed",
-          fulfilment_status: "failed"
-        })
-        .eq("id", order.id);
-
-      return {
-        statusCode: 502,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          error: "Paystack could not initialize this payment. Please try again."
-        })
-      };
-    }
-
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        authorization_url: result.data.authorization_url,
-        reference: result.data.reference,
-        order_number: order.order_number
-      })
-    };
+    return response(200, {
+      authorization_url: paystackData.authorization_url,
+      reference: paystackData.reference,
+      order_number: order.order_number
+    });
 
   } catch (error) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        error: "Payment initialization failed. Please try again."
-      })
-    };
+    console.error(
+      "initialize-payment error:",
+      error.message
+    );
+
+    // If gateway initialization fails, mark the pending order failed.
+    if (orderId) {
+      try {
+        const supabase = getSupabaseAdmin();
+
+        await supabase
+          .from("omniflo_orders")
+          .update({
+            payment_status: "failed",
+            fulfilment_status: "failed"
+          })
+          .eq("id", orderId)
+          .eq("payment_status", "pending");
+
+      } catch (updateError) {
+        console.error(
+          "Failed to update payment order:",
+          updateError.message
+        );
+      }
+    }
+
+    return response(500, {
+      error: "Payment initialization failed. Please try again."
+    });
   }
 };

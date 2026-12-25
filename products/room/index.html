@@ -1,0 +1,1001 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore practical software, digital products, tools and resources from OmniFlo.">
+  <meta name="theme-color" content="#081a2c">
+  <title>Product Room | OmniFlo</title>
+
+  <style>
+    :root {
+      --navy: #102a43;
+      --deep: #081a2c;
+      --blue: #1f5f8b;
+      --orange: #e67e22;
+      --gold: #f4b942;
+      --cream: #f8f4ec;
+      --white: #fff;
+      --text: #1f2933;
+      --muted: #61758a;
+      --line: #d9e2ec;
+      --green: #2f855a;
+      --red: #b42318;
+      --max: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 36px));
+      margin: auto;
+    }
+
+    header {
+      background: rgba(255,255,255,.97);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .navbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+    }
+
+    .back-link {
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .hero {
+      padding: 75px 0;
+      color: white;
+      background: linear-gradient(135deg, var(--deep), var(--navy));
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0;
+      font-size: clamp(38px, 7vw, 68px);
+      line-height: 1.04;
+      letter-spacing: -2px;
+    }
+
+    .hero p {
+      max-width: 680px;
+      color: #d9e7f2;
+      font-size: 18px;
+    }
+
+    .catalogue {
+      padding: 65px 0 90px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .section-heading h2 {
+      margin: 8px 0 0;
+      color: var(--navy);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.1;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .product-card {
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(16,42,67,.05);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 210px;
+      display: block;
+      object-fit: cover;
+      background: #eaf0f5;
+    }
+
+    .image-placeholder {
+      height: 210px;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      background: linear-gradient(135deg, #eaf4fb, #d9e7f2);
+      font-size: 48px;
+      font-weight: 900;
+    }
+
+    .product-content {
+      padding: 23px;
+    }
+
+    .product-type {
+      color: var(--orange);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .product-content h3 {
+      margin: 10px 0;
+      color: var(--navy);
+      font-size: 23px;
+      line-height: 1.2;
+    }
+
+    .description {
+      min-height: 52px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .price-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .price-button {
+      padding: 9px 12px;
+      border: 1px solid #c7dbea;
+      border-radius: 6px;
+      background: #eaf4fb;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      transition: background .2s, color .2s;
+    }
+
+    .price-button:hover {
+      background: var(--navy);
+      color: white;
+    }
+
+    .featured {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      color: #765000;
+      background: #fff3d6;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .empty,
+    .message {
+      padding: 35px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      color: var(--muted);
+    }
+
+    .message {
+      margin-top: 25px;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 11px 17px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: white;
+      font-weight: 700;
+    }
+
+    /* Checkout modal */
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(3, 15, 27, .75);
+      overflow-y: auto;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      position: relative;
+      width: min(100%, 480px);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      padding: 30px;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 20px 70px rgba(0,0,0,.25);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf2f7;
+      color: var(--navy);
+      font-size: 22px;
+    }
+
+    .modal-panel h2 {
+      margin: 5px 35px 8px 0;
+      color: var(--navy);
+      font-size: 27px;
+      line-height: 1.2;
+    }
+
+    .modal-description {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .order-summary {
+      margin: 18px 0;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7fafc;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .summary-product {
+      margin-top: 4px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .summary-price {
+      margin-top: 5px;
+      color: var(--green);
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .form-field {
+      margin-top: 15px;
+    }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .form-field input {
+      width: 100%;
+      min-height: 47px;
+      padding: 11px 13px;
+      border: 1px solid #cbd5df;
+      border-radius: 7px;
+      outline: none;
+      background: white;
+      color: var(--text);
+    }
+
+    .form-field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(31,95,139,.12);
+    }
+
+    .checkout-submit {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 22px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--orange);
+      color: white;
+      font-weight: 900;
+      transition: background .2s;
+    }
+
+    .checkout-submit:hover {
+      background: #c96813;
+    }
+
+    .checkout-submit:disabled {
+      cursor: wait;
+      opacity: .65;
+    }
+
+    .checkout-error {
+      display: none;
+      margin-top: 15px;
+      padding: 11px;
+      border-radius: 7px;
+      background: #fff0ef;
+      color: var(--red);
+      font-size: 13px;
+    }
+
+    .checkout-error.visible {
+      display: block;
+    }
+
+    .secure-note {
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    footer {
+      padding: 35px 0;
+      background: var(--deep);
+      color: #9db3c5;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    @media (max-width: 850px) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 580px) {
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-heading {
+        display: block;
+      }
+
+      .count {
+        display: block;
+        margin-top: 12px;
+      }
+
+      .hero {
+        padding: 55px 0;
+      }
+
+      .modal-panel {
+        padding: 25px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container navbar">
+      <a class="brand" href="../../index.html">
+        <span class="logo">O</span>
+        <span>OMNIFLO</span>
+      </a>
+
+      <a class="back-link" href="../index.html">
+        ← All product rooms
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">OMNIFLO PRODUCT COLLECTION</div>
+
+        <h1 id="roomName">Explore our products.</h1>
+
+        <p id="roomDescription">
+          Practical products designed to make technology useful.
+        </p>
+      </div>
+    </section>
+
+    <section class="catalogue">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">THE COLLECTION</div>
+            <h2>Available products</h2>
+          </div>
+
+          <span class="count" id="productCount">
+            Loading products...
+          </span>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <div id="statusMessage" class="message" role="status">
+          Loading this product room...
+        </div>
+
+        <a class="back-button" href="../index.html">
+          Browse all rooms
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Checkout modal -->
+
+  <div
+    class="modal"
+    id="checkoutModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkoutTitle"
+  >
+    <div class="modal-panel">
+      <button
+        type="button"
+        class="modal-close"
+        id="closeCheckout"
+        aria-label="Close checkout"
+      >×</button>
+
+      <div class="eyebrow">OMNIFLO SECURE CHECKOUT</div>
+
+      <h2 id="checkoutTitle">Complete your order</h2>
+
+      <p class="modal-description">
+        Enter your details to continue to secure payment.
+      </p>
+
+      <div class="order-summary">
+        <div class="summary-label">Your selection</div>
+        <div class="summary-product" id="summaryProduct">
+          Product
+        </div>
+        <div class="summary-price" id="summaryPrice">
+          Price
+        </div>
+      </div>
+
+      <form id="checkoutForm">
+        <div class="form-field">
+          <label for="customerName">Full name</label>
+          <input
+            id="customerName"
+            name="customerName"
+            type="text"
+            minlength="2"
+            maxlength="140"
+            autocomplete="name"
+            placeholder="Your full name"
+            required
+          >
+        </div>
+
+        <div class="form-field">
+          <label for="customerEmail">Email address</label>
+          <input
+            id="customerEmail"
+            name="customerEmail"
+            type="email"
+            maxlength="254"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required
+          >
+        </div>
+
+        <div
+          class="checkout-error"
+          id="checkoutError"
+          role="alert"
+        ></div>
+
+        <button
+          type="submit"
+          class="checkout-submit"
+          id="checkoutSubmit"
+        >
+          Continue to secure payment
+        </button>
+      </form>
+
+      <p class="secure-note">
+        Payments are processed securely by Paystack.
+        Your payment details are not stored on this website.
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>OMNIFLO</strong> — Make technology useful.</span>
+      <span>© <span id="year"></span> OmniFlo.</span>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = "/.netlify/functions/store-products";
+    const CHECKOUT_URL = "/.netlify/functions/initialize-payment";
+
+    const grid = document.getElementById("productGrid");
+    const statusMessage = document.getElementById("statusMessage");
+    const roomName = document.getElementById("roomName");
+    const roomDescription = document.getElementById("roomDescription");
+    const productCount = document.getElementById("productCount");
+
+    const checkoutModal = document.getElementById("checkoutModal");
+    const checkoutForm = document.getElementById("checkoutForm");
+    const checkoutError = document.getElementById("checkoutError");
+    const checkoutSubmit = document.getElementById("checkoutSubmit");
+
+    const summaryProduct = document.getElementById("summaryProduct");
+    const summaryPrice = document.getElementById("summaryPrice");
+
+    let selectedProduct = null;
+    let selectedCurrency = null;
+    let checkoutBusy = false;
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function safeImageURL(value) {
+      try {
+        const url = new URL(value);
+
+        if (
+          url.protocol === "https:" ||
+          url.protocol === "http:"
+        ) {
+          return url.href;
+        }
+      } catch (_) {}
+
+      return "";
+    }
+
+    function formatPrice(amountMinor, currency) {
+      const amount = Number(amountMinor) / 100;
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        return "";
+      }
+
+      return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 2
+      }).format(amount);
+    }
+
+    function renderProduct(product) {
+      const imageURL = safeImageURL(product.cover_image_url);
+
+      const description =
+        product.short_description ||
+        product.full_description ||
+        "A practical product from OmniFlo.";
+
+      const prices = (product.prices || [])
+        .map(price => {
+          const formatted = formatPrice(
+            price.amount_minor,
+            price.currency
+          );
+
+          if (!formatted) {
+            return "";
+          }
+
+          return `
+            <button
+              type="button"
+              class="price-button"
+              data-product-id="${escapeHTML(product.id)}"
+              data-currency="${escapeHTML(price.currency)}"
+            >
+              Buy · ${escapeHTML(formatted)}
+            </button>
+          `;
+        })
+        .join("");
+
+      return `
+        <article class="product-card">
+          ${
+            imageURL
+              ? `<img
+                    class="product-image"
+                    src="${escapeHTML(imageURL)}"
+                    alt="${escapeHTML(product.name)}"
+                    loading="lazy"
+                  >`
+              : `<div class="image-placeholder" aria-hidden="true">O</div>`
+          }
+
+          <div class="product-content">
+            ${
+              product.is_featured
+                ? `<span class="featured">FEATURED PRODUCT</span>`
+                : ""
+            }
+
+            <div class="product-type">
+              ${escapeHTML(
+                String(product.product_kind || "Product")
+                  .replace(/_/g, " ")
+              )}
+            </div>
+
+            <h3>${escapeHTML(product.name)}</h3>
+
+            <p class="description">
+              ${escapeHTML(description)}
+            </p>
+
+            <div class="price-list">
+              ${
+                prices ||
+                `<span class="price-button">Contact us for pricing</span>`
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function showCheckout(product, currency) {
+      selectedProduct = product;
+      selectedCurrency = currency;
+
+      const price = (product.prices || []).find(item =>
+        item.currency === currency
+      );
+
+      if (!price) {
+        return;
+      }
+
+      summaryProduct.textContent = product.name;
+      summaryPrice.textContent = formatPrice(
+        price.amount_minor,
+        currency
+      );
+
+      checkoutError.textContent = "";
+      checkoutError.classList.remove("visible");
+
+      checkoutSubmit.disabled = false;
+      checkoutSubmit.textContent = "Continue to secure payment";
+
+      checkoutModal.classList.add("open");
+      document.body.classList.add("modal-open");
+
+      document.getElementById("customerName").focus();
+    }
+
+    function closeCheckout() {
+      if (checkoutBusy) {
+        return;
+      }
+
+      checkoutModal.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    function showCheckoutError(message) {
+      checkoutError.textContent = message;
+      checkoutError.classList.add("visible");
+    }
+
+    document.getElementById("closeCheckout")
+      .addEventListener("click", closeCheckout);
+
+    checkoutModal.addEventListener("click", event => {
+      if (event.target === checkoutModal) {
+        closeCheckout();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (
+        event.key === "Escape" &&
+        checkoutModal.classList.contains("open")
+      ) {
+        closeCheckout();
+      }
+    });
+
+    // Event delegation for product purchase buttons.
+    grid.addEventListener("click", event => {
+      const button = event.target.closest(".price-button");
+
+      if (!button) {
+        return;
+      }
+
+      const productId = button.dataset.productId;
+      const currency = button.dataset.currency;
+
+      const product = window.omnifloProducts?.find(item =>
+        item.id === productId
+      );
+
+      if (!product) {
+        return;
+      }
+
+      showCheckout(product, currency);
+    });
+
+    checkoutForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (checkoutBusy || !selectedProduct || !selectedCurrency) {
+        return;
+      }
+
+      const customerName =
+        document.getElementById("customerName").value.trim();
+
+      const customerEmail =
+        document.getElementById("customerEmail").value.trim();
+
+      if (customerName.length < 2) {
+        showCheckoutError("Please enter your full name.");
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+        showCheckoutError("Please enter a valid email address.");
+        return;
+      }
+
+      checkoutBusy = true;
+      checkoutSubmit.disabled = true;
+      checkoutSubmit.textContent = "Preparing secure payment...";
+
+      checkoutError.textContent = "";
+      checkoutError.classList.remove("visible");
+
+      try {
+        const response = await fetch(CHECKOUT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            catalogProductId: selectedProduct.id,
+            currency: selectedCurrency,
+            customerName,
+            customerEmail
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.authorization_url) {
+          throw new Error(
+            result.error ||
+            "We couldn't start your payment. Please try again."
+          );
+        }
+
+        // Only redirect to a Paystack HTTPS checkout URL.
+        const paymentURL = new URL(result.authorization_url);
+
+        if (
+          paymentURL.protocol !== "https:" ||
+          !(
+            paymentURL.hostname === "paystack.com" ||
+            paymentURL.hostname.endsWith(".paystack.com")
+          )
+        ) {
+          throw new Error("The payment link could not be verified.");
+        }
+
+        window.location.assign(paymentURL.href);
+
+      } catch (error) {
+        console.error("Checkout error:", error);
+
+        showCheckoutError(
+          error.message ||
+          "Payment could not be started. Please try again."
+        );
+
+        checkoutBusy = false;
+        checkoutSubmit.disabled = false;
+        checkoutSubmit.textContent = "Continue to secure payment";
+      }
+    });
+
+    async function loadRoom() {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get("room");
+
+      if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        roomName.textContent = "Product room unavailable";
+
+        roomDescription.textContent =
+          "Please return to the product directory and choose a room.";
+
+        productCount.textContent = "";
+
+        statusMessage.textContent =
+          "A valid room was not selected.";
+
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_URL}?room=${encodeURIComponent(slug)}`,
+          {
+            headers: {
+              "Accept": "application/json"
+            }
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error || "Unable to load this room."
+          );
+        }
+
+        roomName.textContent = result.room.name;
+
+        roomDescription.textContent =
+          result.room.description ||
+          "Explore practical products from OmniFlo.";
+
+        const products = result.products || [];
+
+        // Keep the full API product objects available for checkout.
+        window.omnifloProducts = products;
+
+        productCount.textContent =
+          `${products.length} ${
+            products.length === 1 ? "product" : "products"
+          }`;
+
+        if (!products.length) {
+          grid.innerHTML = "";
+
+          statusMessage.textContent =
+            "There are no published products in this room yet. Check back soon.";
+
+          statusMessage.hidden = false;
+          return;
+        }
+
+        grid.innerHTML = products.map(renderProduct).join("");
+        statusMessage.hidden = true;
+
+      } catch (error) {
+        console.error("Product room error:", error);
+
+        grid.innerHTML = "";
+        productCount.textContent = "";
+
+        statusMessage.textContent =
+          "We couldn't load this product room. Please try again later.";
+
+        statusMessage.hidden = false;
+      }
+    }
+
+    loadRoom();
+  </script>
+</body>
+</html>

@@ -3,7 +3,86 @@ const crypto = require("crypto");
 const { getSupabaseAdmin } = require("../lib/supabase");
 const { getProduct } = require("../lib/product-catalog");
 
-exports.handler = async (event) => {
+function jsonResponse(statusCode, payload) {
+  return {
+    statusCode,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    },
+    body: JSON.stringify(payload)
+  };
+}
+
+function parseMetadata(value) {
+  if (!value) return {};
+
+  if (typeof value === "object") return value;
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
+
+async function verifyTransaction(reference, secretKey) {
+  const response = await fetch(
+    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${secretKey}`
+      }
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.status || !result.data) {
+    throw new Error("Paystack verification unavailable.");
+  }
+
+  return result.data;
+}
+
+async function validateOrderProduct(supabase, order) {
+  if (order.catalog_product_id) {
+    const { data: product, error } = await supabase
+      .from("products")
+      .select("id,name,fulfilment_type")
+      .eq("id", order.catalog_product_id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (
+      !product ||
+      product.name !== order.product_name ||
+      product.fulfilment_type !== order.product_type
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  const product = getProduct(order.product_id, order.currency);
+
+  return Boolean(
+    product &&
+    product.amountMinor === Number(order.amount_minor) &&
+    product.name === order.product_name &&
+    product.type === order.product_type
+  );
+}
+
+exports.handler = async event => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
@@ -49,7 +128,6 @@ exports.handler = async (event) => {
 
     const payload = JSON.parse(rawBody.toString("utf8"));
 
-    // Ignore events that do not represent successful charges.
     if (payload.event !== "charge.success") {
       return {
         statusCode: 200,
@@ -67,26 +145,10 @@ exports.handler = async (event) => {
     }
 
     // Independently verify the transaction with Paystack.
-    const response = await fetch(
-      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${secretKey}`
-        }
-      }
+    const transaction = await verifyTransaction(
+      reference,
+      secretKey
     );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.status || !result.data) {
-      return {
-        statusCode: 502,
-        body: "Transaction verification unavailable"
-      };
-    }
-
-    const transaction = result.data;
 
     if (
       transaction.status !== "success" ||
@@ -100,28 +162,51 @@ exports.handler = async (event) => {
 
     const supabase = getSupabaseAdmin();
 
-    // Find the order created during checkout.
+    // Find the original checkout order.
     const { data: order, error: orderError } = await supabase
       .from("omniflo_orders")
       .select("*")
       .eq("payment_reference", reference)
-      .single();
+      .maybeSingle();
 
-    if (orderError || !order) {
+    if (orderError) throw orderError;
+
+    if (!order) {
       return {
         statusCode: 200,
         body: "Payment received; order requires review"
       };
     }
 
-    // Compare transaction details with the stored order.
+    if (order.payment_status === "refunded") {
+      return {
+        statusCode: 200,
+        body: "Order has been refunded"
+      };
+    }
+
+    if (
+      order.payment_provider &&
+      order.payment_provider !== "paystack"
+    ) {
+      return {
+        statusCode: 200,
+        body: "Payment provider mismatch"
+      };
+    }
+
+    // Match the verified transaction to the stored order.
     const transactionEmail =
       transaction.customer?.email?.trim().toLowerCase();
+
+    const orderEmail =
+      String(order.customer_email || "").trim().toLowerCase();
 
     if (
       Number(transaction.amount) !== Number(order.amount_minor) ||
       transaction.currency !== order.currency ||
-      transactionEmail !== order.customer_email.toLowerCase()
+      !transactionEmail ||
+      transactionEmail !== orderEmail
     ) {
       return {
         statusCode: 200,
@@ -129,29 +214,7 @@ exports.handler = async (event) => {
       };
     }
 
-    const product = getProduct(order.product_id, order.currency);
-
-    if (
-      !product ||
-      product.amountMinor !== Number(order.amount_minor) ||
-      product.name !== order.product_name ||
-      product.type !== order.product_type
-    ) {
-      return {
-        statusCode: 200,
-        body: "Payment received; product requires review"
-      };
-    }
-
-    let metadata = transaction.metadata || {};
-
-    if (typeof metadata === "string") {
-      try {
-        metadata = JSON.parse(metadata);
-      } catch {
-        metadata = {};
-      }
-    }
+    const metadata = parseMetadata(transaction.metadata);
 
     if (
       metadata.order_id &&
@@ -163,8 +226,31 @@ exports.handler = async (event) => {
       };
     }
 
-    // Use a stable event key so repeated Paystack notifications
-    // do not create duplicate payment event records.
+    if (
+      order.catalog_product_id &&
+      metadata.product_id &&
+      metadata.product_id !== order.catalog_product_id
+    ) {
+      return {
+        statusCode: 200,
+        body: "Payment received; catalogue product mismatch"
+      };
+    }
+
+    // Validate both database catalogue and legacy products.
+    const validProduct = await validateOrderProduct(
+      supabase,
+      order
+    );
+
+    if (!validProduct) {
+      return {
+        statusCode: 200,
+        body: "Payment received; product requires review"
+      };
+    }
+
+    // Record the event idempotently.
     const eventKey = `charge.success:${reference}`;
 
     const { error: eventError } = await supabase
@@ -176,7 +262,7 @@ exports.handler = async (event) => {
           event_type: "charge.success",
           payment_reference: reference,
           order_id: order.id,
-          payload: payload,
+          payload,
           processed_at: null
         },
         {
@@ -189,21 +275,31 @@ exports.handler = async (event) => {
       throw new Error("Unable to record payment event.");
     }
 
-    // Mark the order paid. Repeated notifications are safe.
-    const { error: updateError } = await supabase
+    // Confirm payment only.
+    // Never modify fulfilment_status from the webhook.
+    // This prevents delayed or repeated notifications from
+    // downgrading an order that has already been fulfilled.
+    const { data: updatedOrder, error: updateError } = await supabase
       .from("omniflo_orders")
       .update({
         payment_status: "paid",
-        paid_at: transaction.paid_at || new Date().toISOString(),
-        fulfilment_status: "processing"
+        paid_at: transaction.paid_at || new Date().toISOString()
       })
-      .eq("id", order.id);
+      .eq("id", order.id)
+      .neq("payment_status", "refunded")
+      .select("id,payment_status,fulfilment_status,order_number")
+      .maybeSingle();
 
-    if (updateError) {
-      throw new Error("Unable to update payment order.");
+    if (updateError) throw updateError;
+
+    if (!updatedOrder) {
+      return {
+        statusCode: 200,
+        body: "Order was not updated; manual review may be required"
+      };
     }
 
-    // Mark the event as processed.
+    // Mark the payment event as processed.
     const { error: processedError } = await supabase
       .from("omniflo_payment_events")
       .update({
@@ -216,20 +312,20 @@ exports.handler = async (event) => {
       throw new Error("Unable to complete payment event.");
     }
 
-    return {
-      statusCode: 200,
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        received: true,
-        verified: true,
-        reference,
-        order_number: order.order_number
-      })
-    };
+    return jsonResponse(200, {
+      received: true,
+      verified: true,
+      reference,
+      order_number: updatedOrder.order_number,
+      fulfilment_status: updatedOrder.fulfilment_status
+    });
 
   } catch (error) {
+    console.error(
+      "paystack-webhook error:",
+      error.message
+    );
+
     return {
       statusCode: 500,
       body: "Webhook processing failed"

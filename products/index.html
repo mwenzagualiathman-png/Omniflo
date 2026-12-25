@@ -1,2075 +1,629 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-  <meta name="description"
-        content="Discover practical digital products, software, applications and tools created by OmniFlo.">
-
-  <title>Products | OmniFlo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore OmniFlo's collection of software, ebooks, business templates, AI tools, courses and digital solutions.">
+  <meta name="theme-color" content="#081a2c">
+  <title>Digital Products & Solutions | OmniFlo</title>
 
   <style>
-
-    /* =========================================
-       OMNIFLO PRODUCTS ROOM
-       ========================================= */
-
     :root {
       --navy: #102a43;
       --deep: #081a2c;
       --blue: #1f5f8b;
-      --light-blue: #eaf4fb;
-
-      --cream: #f8f4ec;
-      --white: #ffffff;
-
       --orange: #e67e22;
       --gold: #f4b942;
-
+      --cream: #f8f4ec;
+      --white: #fff;
       --text: #1f2933;
       --muted: #61758a;
-
       --line: #d9e2ec;
-
-      --green: #2f855a;
-
-      --max-width: 1180px;
+      --max: 1180px;
     }
 
+    * { box-sizing: border-box; }
 
-    * {
-      box-sizing: border-box;
-    }
-
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    html { scroll-behavior: smooth; }
 
     body {
       margin: 0;
-      font-family:
-        Arial,
-        Helvetica,
-        sans-serif;
-
+      font-family: Arial, Helvetica, sans-serif;
       background: var(--cream);
       color: var(--text);
-
       line-height: 1.6;
     }
 
-
     a {
-      text-decoration: none;
       color: inherit;
+      text-decoration: none;
     }
 
-
     .container {
-      width:
-        min(
-          var(--max-width),
-          calc(100% - 40px)
-        );
-
+      width: min(var(--max), calc(100% - 36px));
       margin: auto;
     }
 
-
-    /* =========================================
-       HEADER
-       ========================================= */
-
     header {
-
       position: sticky;
       top: 0;
-
-      z-index: 100;
-
-      background:
-        rgba(255,255,255,0.96);
-
-      backdrop-filter:
-        blur(12px);
-
-      border-bottom:
-        1px solid var(--line);
+      z-index: 20;
+      background: rgba(255,255,255,.97);
+      border-bottom: 1px solid var(--line);
     }
-
 
     .navbar {
-
       min-height: 76px;
-
       display: flex;
-
       align-items: center;
-
-      justify-content:
-        space-between;
-
-      gap: 25px;
+      justify-content: space-between;
+      gap: 20px;
     }
-
 
     .brand {
-
       display: flex;
-
       align-items: center;
-
       gap: 12px;
-
-      font-size: 20px;
-
-      font-weight: 900;
-
-      letter-spacing: 3px;
-
       color: var(--navy);
-    }
-
-
-    .logo-mark {
-
-      width: 42px;
-
-      height: 42px;
-
-      border-radius: 50%;
-
-      background:
-        linear-gradient(
-          135deg,
-          var(--navy),
-          var(--blue)
-        );
-
-      color: white;
-
-      display: grid;
-
-      place-items: center;
-
+      font-size: 20px;
       font-weight: 900;
-
-      letter-spacing: 0;
+      letter-spacing: 3px;
     }
 
+    .logo {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+    }
 
     .nav-links {
-
       display: flex;
-
       align-items: center;
-
-      gap: 24px;
-
-      font-size: 14px;
-
-      font-weight: 600;
-
+      gap: 25px;
       color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
     }
 
-
-    .nav-links a:hover {
-
-      color: var(--orange);
-    }
-
-
-    .nav-button {
-
-      padding:
-        10px 16px;
-
-      background: var(--navy);
-
-      color: white;
-
-      border-radius: 6px;
-    }
-
-
-    .menu-button {
-
-      display: none;
-
-      border: none;
-
-      background: none;
-
-      font-size: 28px;
-
-      cursor: pointer;
-
-      color: var(--navy);
-    }
-
-
-    /* =========================================
-       HERO
-       ========================================= */
+    .nav-links a:hover { color: var(--orange); }
 
     .hero {
-
-      padding:
-        100px 0 90px;
-
-      background:
-        linear-gradient(
-          135deg,
-          var(--deep),
-          var(--navy)
-        );
-
+      padding: 100px 0 90px;
       color: white;
-
-      position: relative;
-
-      overflow: hidden;
-    }
-
-
-    .hero::after {
-
-      content: "";
-
-      position: absolute;
-
-      width: 500px;
-
-      height: 500px;
-
-      border-radius: 50%;
-
       background:
-        radial-gradient(
-          circle,
-          rgba(230,126,34,0.25),
-          transparent 65%
-        );
-
-      right: -150px;
-
-      top: -150px;
+        radial-gradient(circle at 85% 20%, rgba(230,126,34,.2), transparent 30%),
+        linear-gradient(135deg, var(--deep), var(--navy));
     }
-
-
-    .hero-content {
-
-      position: relative;
-
-      z-index: 2;
-
-      max-width: 850px;
-    }
-
 
     .eyebrow {
-
-      display: inline-block;
-
       color: var(--gold);
-
-      font-size: 13px;
-
+      font-size: 12px;
       font-weight: 800;
-
       letter-spacing: 3px;
-
       text-transform: uppercase;
-
-      margin-bottom: 18px;
     }
-
 
     h1 {
-
-      font-size:
-        clamp(
-          52px,
-          9vw,
-          105px
-        );
-
-      line-height: 0.95;
-
+      max-width: 850px;
+      margin: 18px 0;
+      font-size: clamp(45px, 8vw, 88px);
+      line-height: .98;
       letter-spacing: -3px;
-
-      margin:
-        0 0 25px;
     }
 
+    h1 span { color: var(--gold); }
 
-    h1 span {
-
-      color: var(--gold);
-    }
-
-
-    .hero-text {
-
-      max-width: 700px;
-
-      font-size:
-        clamp(
-          18px,
-          2vw,
-          23px
-        );
-
+    .hero p {
+      max-width: 690px;
       color: #d9e7f2;
+      font-size: 19px;
     }
-
 
     .hero-actions {
-
       display: flex;
-
       flex-wrap: wrap;
-
-      gap: 14px;
-
-      margin-top: 35px;
+      gap: 13px;
+      margin-top: 30px;
     }
-
 
     .button {
-
       display: inline-block;
-
-      padding:
-        14px 22px;
-
+      padding: 13px 20px;
       border-radius: 6px;
-
-      font-weight: 700;
-
-      transition:
-        transform 0.2s,
-        opacity 0.2s;
+      font-weight: 800;
     }
-
-
-    .button:hover {
-
-      transform:
-        translateY(-2px);
-    }
-
 
     .button-primary {
-
       background: var(--orange);
-
       color: white;
     }
-
 
     .button-secondary {
-
-      border:
-        1px solid
-        rgba(255,255,255,0.4);
-
+      border: 1px solid rgba(255,255,255,.45);
       color: white;
     }
 
-
-    /* =========================================
-       GENERAL SECTIONS
-       ========================================= */
-
-    section {
-
-      padding:
-        90px 0;
+    .intro {
+      padding: 75px 0 35px;
     }
 
-
-    .section-heading {
-
-      display: flex;
-
-      justify-content:
-        space-between;
-
-      align-items: end;
-
-      gap: 30px;
-
-      margin-bottom: 45px;
-    }
-
-
-    .section-heading h2 {
-
-      margin: 0;
-
-      font-size:
-        clamp(
-          38px,
-          6vw,
-          70px
-        );
-
-      line-height: 1;
-
+    .intro h2 {
+      margin: 10px 0;
       color: var(--navy);
-
-      letter-spacing: -2px;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.1;
     }
 
-
-    .section-intro {
-
-      max-width: 550px;
-
+    .intro p {
+      max-width: 700px;
       color: var(--muted);
-
-      font-size: 18px;
-    }
-
-
-    /* =========================================
-       FEATURED PRODUCT
-       ========================================= */
-
-    .featured-product {
-
-      display: grid;
-
-      grid-template-columns:
-        1fr 1fr;
-
-      gap: 0;
-
-      background: white;
-
-      border-radius: 14px;
-
-      overflow: hidden;
-
-      border:
-        1px solid var(--line);
-
-      box-shadow:
-        0 15px 40px
-        rgba(16,42,67,0.08);
-    }
-
-
-    .product-visual {
-
-      min-height: 500px;
-
-      padding: 55px;
-
-      background:
-        linear-gradient(
-          145deg,
-          #163b5c,
-          #0b2034
-        );
-
-      color: white;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content:
-        center;
-    }
-
-
-    .product-badge {
-
-      display: inline-block;
-
-      width: fit-content;
-
-      padding:
-        7px 12px;
-
-      border-radius: 30px;
-
-      background:
-        rgba(47,133,90,0.2);
-
-      border:
-        1px solid
-        rgba(85,200,130,0.4);
-
-      color: #8ef0ae;
-
-      font-size: 12px;
-
-      font-weight: 800;
-
-      letter-spacing: 2px;
-    }
-
-
-    .product-name {
-
-      font-size:
-        clamp(
-          42px,
-          6vw,
-          70px
-        );
-
-      line-height: 0.95;
-
-      margin:
-        25px 0;
-
-      letter-spacing: -2px;
-    }
-
-
-    .product-name span {
-
-      color: var(--gold);
-    }
-
-
-    .product-visual p {
-
-      color: #c6d8e7;
-
-      max-width: 480px;
-
-      font-size: 18px;
-    }
-
-
-    .product-preview {
-
-      margin-top: 30px;
-
-      background:
-        rgba(255,255,255,0.08);
-
-      border:
-        1px solid
-        rgba(255,255,255,0.12);
-
-      padding: 20px;
-
-      border-radius: 10px;
-    }
-
-
-    .preview-top {
-
-      display: flex;
-
-      justify-content:
-        space-between;
-
-      margin-bottom: 18px;
-
-      color: #dce9f2;
-
-      font-size: 13px;
-    }
-
-
-    .preview-items {
-
-      display: grid;
-
-      grid-template-columns:
-        repeat(2, 1fr);
-
-      gap: 10px;
-    }
-
-
-    .preview-item {
-
-      background:
-        rgba(255,255,255,0.1);
-
-      padding: 15px;
-
-      border-radius: 7px;
-
-      font-size: 13px;
-    }
-
-
-    .product-info {
-
-      padding: 60px;
-
-      display: flex;
-
-      flex-direction: column;
-
-      justify-content:
-        center;
-    }
-
-
-    .product-info h3 {
-
-      font-size:
-        clamp(
-          34px,
-          4vw,
-          52px
-        );
-
-      line-height: 1.05;
-
-      margin:
-        0 0 20px;
-
-      color: var(--navy);
-    }
-
-
-    .product-info p {
-
-      color: var(--muted);
-
       font-size: 17px;
     }
 
-
-    .problem-list {
-
-      margin:
-        25px 0;
-
-      padding: 0;
-
-      list-style: none;
+    .rooms-section {
+      padding: 20px 0 100px;
     }
 
-
-    .problem-list li {
-
-      padding:
-        10px 0;
-
-      border-bottom:
-        1px solid var(--line);
-
-      color: var(--text);
-    }
-
-
-    .problem-list li::before {
-
-      content: "✓";
-
-      color: var(--green);
-
-      font-weight: 900;
-
-      margin-right: 12px;
-    }
-
-
-    .product-actions {
-
+    .section-heading {
       display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 14px;
-
-      margin-top: 15px;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 30px;
     }
 
-
-    .dark-button {
-
-      background: var(--navy);
-
-      color: white;
-    }
-
-
-    .light-button {
-
-      border:
-        1px solid var(--line);
-
+    .section-heading h2 {
+      margin: 8px 0 0;
       color: var(--navy);
+      font-size: clamp(27px, 4vw, 40px);
     }
 
-
-    /* =========================================
-       PRODUCT CATEGORIES
-       ========================================= */
-
-    .categories {
-
-      background:
-        var(--light-blue);
+    .room-count {
+      color: var(--muted);
+      font-size: 14px;
     }
 
-
-    .category-grid {
-
+    .room-grid {
       display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
     }
 
-
-    .category-card {
-
+    .room-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 270px;
+      padding: 28px;
       background: white;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(16,42,67,.045);
+      transition: transform .2s, box-shadow .2s;
+    }
 
-      padding: 32px;
+    .room-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(16,42,67,.1);
+    }
 
+    .room-icon {
+      width: 55px;
+      height: 55px;
+      display: grid;
+      place-items: center;
       border-radius: 10px;
-
-      border:
-        1px solid var(--line);
-
-      min-height: 250px;
-
-      transition:
-        transform 0.2s,
-        box-shadow 0.2s;
+      background: #eaf4fb;
+      font-size: 27px;
     }
 
-
-    .category-card:hover {
-
-      transform:
-        translateY(-5px);
-
-      box-shadow:
-        0 15px 30px
-        rgba(16,42,67,0.08);
-    }
-
-
-    .category-number {
-
+    .room-number {
+      margin-top: 22px;
       color: var(--orange);
-
-      font-size: 13px;
-
+      font-size: 11px;
       font-weight: 800;
-
       letter-spacing: 2px;
     }
 
-
-    .category-card h3 {
-
+    .room-card h3 {
+      margin: 8px 0;
       color: var(--navy);
-
-      font-size: 27px;
-
-      margin:
-        25px 0 12px;
+      font-size: 23px;
+      line-height: 1.2;
     }
 
-
-    .category-card p {
-
+    .room-card p {
+      flex: 1;
+      margin: 5px 0 22px;
       color: var(--muted);
+      font-size: 14px;
     }
 
+    .room-link {
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 14px;
+    }
 
-    /* =========================================
-       PRODUCT VISION
-       ========================================= */
+    .room-link span {
+      display: inline-block;
+      transition: transform .2s;
+    }
 
-    .vision {
+    .room-card:hover .room-link span {
+      transform: translateX(5px);
+    }
 
+    .message {
+      padding: 35px;
+      text-align: center;
       background: white;
-    }
-
-
-    .vision-grid {
-
-      display: grid;
-
-      grid-template-columns:
-        1fr 1fr;
-
-      gap: 60px;
-
-      align-items: center;
-    }
-
-
-    .vision-title {
-
-      font-size:
-        clamp(
-          42px,
-          6vw,
-          75px
-        );
-
-      color: var(--navy);
-
-      line-height: 0.98;
-
-      margin: 0;
-    }
-
-
-    .vision-text {
-
-      font-size: 19px;
-
+      border: 1px solid var(--line);
+      border-radius: 12px;
       color: var(--muted);
     }
 
+    .retry-button {
+      margin-top: 15px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--navy);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
     .principle {
-
-      margin-top: 30px;
-
-      padding: 25px;
-
-      background: var(--cream);
-
-      border-left:
-        5px solid var(--orange);
-
-      font-size: 20px;
-
-      font-weight: 700;
-
-      color: var(--navy);
-    }
-
-
-    /* =========================================
-       FUTURE PRODUCTS
-       ========================================= */
-
-    .future-grid {
-
-      display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 18px;
-    }
-
-
-    .future-card {
-
-      padding: 30px;
-
+      padding: 75px 0;
       background: white;
-
-      border:
-        1px solid var(--line);
-
-      border-radius: 10px;
-
-      position: relative;
-
-      min-height: 230px;
     }
 
-
-    .coming {
-
-      display: inline-block;
-
-      padding:
-        6px 10px;
-
-      background:
-        #fff3d6;
-
-      color:
-        #9a6200;
-
-      font-size: 11px;
-
-      font-weight: 800;
-
-      letter-spacing: 1px;
-
-      border-radius: 20px;
+    .principle-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 45px;
+      align-items: center;
     }
 
-
-    .future-card h3 {
-
-      font-size: 25px;
-
+    .principle h2 {
+      margin: 10px 0;
       color: var(--navy);
-
-      margin:
-        25px 0 12px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1;
     }
 
-
-    .future-card p {
-
+    .principle p {
       color: var(--muted);
+      font-size: 17px;
     }
 
+    .principle-quote {
+      padding: 25px;
+      border-left: 5px solid var(--orange);
+      background: var(--cream);
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 800;
+    }
 
-    /* =========================================
-       CALL TO ACTION
-       ========================================= */
-
-    .cta-section {
-
-      padding:
-        100px 0;
-
-      background:
-        linear-gradient(
-          135deg,
-          var(--orange),
-          #c95e13
-        );
-
-      color: white;
-
+    .cta {
+      padding: 85px 0;
       text-align: center;
+      color: white;
+      background: linear-gradient(135deg, var(--orange), #c95e13);
     }
 
-
-    .cta-section h2 {
-
-      font-size:
-        clamp(
-          45px,
-          7vw,
-          80px
-        );
-
-      line-height: 0.95;
-
-      margin:
-        20px auto;
-
-      max-width: 850px;
+    .cta h2 {
+      max-width: 800px;
+      margin: 15px auto;
+      font-size: clamp(35px, 6vw, 65px);
+      line-height: 1;
     }
 
-
-    .cta-section p {
-
+    .cta p {
       max-width: 650px;
-
-      margin:
-        0 auto 30px;
-
-      font-size: 19px;
+      margin: 20px auto 28px;
+      font-size: 17px;
     }
-
 
     .white-button {
-
+      display: inline-block;
+      padding: 13px 21px;
+      border-radius: 6px;
       background: white;
-
       color: var(--navy);
+      font-weight: 800;
     }
-
-
-    /* =========================================
-       FOOTER
-       ========================================= */
 
     footer {
-
+      padding: 38px 0;
       background: var(--deep);
-
-      color: white;
-
-      padding:
-        55px 0;
+      color: #9db3c5;
+      font-size: 13px;
     }
 
-
-    .footer-content {
-
+    .footer-inner {
       display: flex;
-
-      justify-content:
-        space-between;
-
-      align-items: center;
-
+      justify-content: space-between;
       flex-wrap: wrap;
-
-      gap: 25px;
+      gap: 15px;
     }
-
-
-    .footer-brand {
-
-      font-size: 20px;
-
-      font-weight: 900;
-
-      letter-spacing: 3px;
-    }
-
-
-    .footer-note {
-
-      color: #9db3c5;
-
-      margin-top: 8px;
-
-      font-size: 14px;
-    }
-
-
-    .copyright {
-
-      color: #9db3c5;
-
-      font-size: 14px;
-    }
-
-
-    /* =========================================
-       MOBILE
-       ========================================= */
 
     @media (max-width: 850px) {
-
-
-      .nav-links {
-
-        display: none;
-
-      }
-
-
-      .menu-button {
-
-        display: block;
-
-      }
-
-
-      .nav-links.show {
-
-        display: flex;
-
-        position: absolute;
-
-        top: 76px;
-
-        left: 0;
-
-        right: 0;
-
-        flex-direction: column;
-
-        align-items: flex-start;
-
-        gap: 20px;
-
-        padding: 25px;
-
-        background: white;
-
-        border-bottom:
-          1px solid var(--line);
-      }
-
-
-      .featured-product {
-
-        grid-template-columns:
-          1fr;
-      }
-
-
-      .product-visual {
-
-        min-height: auto;
-
-        padding: 40px 28px;
-      }
-
-
-      .product-info {
-
-        padding: 40px 28px;
-      }
-
-
-      .section-heading {
-
-        display: block;
-      }
-
-
-      .section-intro {
-
-        margin-top: 20px;
-      }
-
-
-      .category-grid,
-      .future-grid {
-
-        grid-template-columns:
-          1fr;
-      }
-
-
-      .vision-grid {
-
-        grid-template-columns:
-          1fr;
-
-        gap: 30px;
-      }
-
-
-      .container {
-
-        width:
-          min(
-            var(--max-width),
-            calc(100% - 28px)
-          );
-      }
-
-
-      section {
-
-        padding:
-          70px 0;
-      }
-
-
+      .room-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .principle-inner { grid-template-columns: 1fr; }
+      .nav-links { gap: 13px; }
     }
 
+    @media (max-width: 580px) {
+      .room-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 65px 0; }
+      .section-heading { display: block; }
+      .room-count { display: block; margin-top: 10px; }
+    }
   </style>
-
 </head>
-
 
 <body>
 
+<header>
+  <div class="container navbar">
+    <a class="brand" href="../index.html">
+      <span class="logo">O</span>
+      <span>OMNIFLO</span>
+    </a>
 
-  <!-- =====================================
-       HEADER
-       ===================================== -->
+    <nav class="nav-links">
+      <a href="../index.html">Home</a>
+      <a href="../articles/index.html">Articles</a>
+      <a href="#rooms">Product Rooms</a>
+    </nav>
+  </div>
+</header>
 
-  <header>
+<main>
 
-    <div class="container navbar">
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow">The OmniFlo Product Collection</div>
 
-      <a href="../index.html"
-         class="brand">
+      <h1>
+        Useful ideas.<br>
+        <span>Practical solutions.</span>
+      </h1>
 
-        <span class="logo-mark">O</span>
+      <p>
+        Discover software, digital resources, business tools
+        and technology solutions designed to solve real problems,
+        save time and make work easier.
+      </p>
 
-        <span>OMNIFLO</span>
-
-      </a>
-
-
-      <nav
-        class="nav-links"
-        id="navLinks">
-
-        <a href="../index.html">Home</a>
-
-        <a href="../articles/index.html">
-          Articles
+      <div class="hero-actions">
+        <a href="#rooms" class="button button-primary">
+          Explore Product Rooms ↓
         </a>
 
-        <a href="#featured">
-          Products
+        <a href="../index.html" class="button button-secondary">
+          Back to OmniFlo
         </a>
+      </div>
+    </div>
+  </section>
 
-        <a href="#future">
-          What's Next
-        </a>
+  <section class="intro">
+    <div class="container">
+      <div class="eyebrow">Explore the collection</div>
 
-        <a href="#contact"
-           class="nav-button">
-          Work With Us
-        </a>
+      <h2>Find the right solution for your needs.</h2>
 
-      </nav>
+      <p>
+        Every product has a place. Browse our dedicated rooms
+        to discover applications, ebooks, templates, AI tools,
+        courses and services.
+      </p>
+    </div>
+  </section>
 
+  <section class="rooms-section" id="rooms">
+    <div class="container">
 
-      <button
-        class="menu-button"
-        id="menuButton">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">Our product rooms</div>
+          <h2>Browse by category</h2>
+        </div>
 
-        ☰
+        <span class="room-count" id="roomCount">
+          Loading rooms...
+        </span>
+      </div>
 
-      </button>
+      <div id="roomGrid" class="room-grid"></div>
+
+      <div id="statusMessage" class="message" role="status">
+        Loading the OmniFlo product collection...
+      </div>
 
     </div>
+  </section>
 
-  </header>
-
-
-
-  <main>
-
-
-    <!-- =====================================
-         HERO
-         ===================================== -->
-
-    <section class="hero">
-
-      <div class="container">
-
-        <div class="hero-content">
-
-          <div class="eyebrow">
-
-            OmniFlo Products
-
-          </div>
-
-
-          <h1>
-
-            Built for
-            <br>
-
-            <span>
-              real problems.
-            </span>
-
-          </h1>
-
-
-          <p class="hero-text">
-
-            OmniFlo creates practical digital
-            products designed to make work
-            easier, solve everyday problems
-            and turn useful ideas into tools
-            people can actually use.
-
-          </p>
-
-
-          <div class="hero-actions">
-
-            <a
-              href="#featured"
-              class="button button-primary">
-
-              Explore Our Products ↓
-
-            </a>
-
-
-            <a
-              href="#future"
-              class="button button-secondary">
-
-              See What's Coming
-
-            </a>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- =====================================
-         FEATURED PRODUCT
-         ===================================== -->
-
-    <section id="featured">
-
-      <div class="container">
-
-
-        <div class="section-heading">
-
-          <div>
-
-            <div class="eyebrow">
-
-              01 — Featured Product
-
-            </div>
-
-
-            <h2>
-
-              Our first
-              <br>
-
-              digital tool.
-
-            </h2>
-
-          </div>
-
-
-          <p class="section-intro">
-
-            The best products often begin with
-            a problem someone has personally
-            witnessed. OmniFlo Resto began
-            exactly that way.
-
-          </p>
-
-        </div>
-
-
-
-        <div class="featured-product">
-
-
-          <!-- PRODUCT VISUAL -->
-
-          <div class="product-visual">
-
-
-            <div class="product-badge">
-
-              ● OPERATIONAL
-
-            </div>
-
-
-            <h3 class="product-name">
-
-              OmniFlo
-              <br>
-
-              <span>Resto.</span>
-
-            </h3>
-
-
-            <p>
-
-              A practical restaurant cashier
-              and record-management system
-              designed to help restaurants
-              move beyond paper records.
-
-            </p>
-
-
-            <div class="product-preview">
-
-              <div class="preview-top">
-
-                <span>
-                  RESTAURANT DASHBOARD
-                </span>
-
-                <span>
-                  ● LIVE
-                </span>
-
-              </div>
-
-
-              <div class="preview-items">
-
-                <div class="preview-item">
-
-                  🍽️ Menu
-                  <br>
-
-                  Management
-
-                </div>
-
-
-                <div class="preview-item">
-
-                  💰 Cash
-                  <br>
-
-                  Records
-
-                </div>
-
-
-                <div class="preview-item">
-
-                  📋 Order
-                  <br>
-
-                  Tracking
-
-                </div>
-
-
-                <div class="preview-item">
-
-                  📊 Business
-                  <br>
-
-                  Records
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-
-
-          <!-- PRODUCT INFORMATION -->
-
-          <div class="product-info">
-
-
-            <div class="eyebrow">
-
-              Restaurant Technology
-
-            </div>
-
-
-            <h3>
-
-              Stop losing important
-              business records.
-
-            </h3>
-
-
-            <p>
-
-              After visiting restaurants,
-              one problem became impossible
-              to ignore: many businesses
-              still depend entirely on
-              physical books to record
-              sales and transactions.
-
-            </p>
-
-
-            <p>
-
-              Books become full. Records
-              become difficult to find.
-              Searching for an old
-              transaction can take time.
-              And important information
-              can eventually be lost.
-
-            </p>
-
-
-            <ul class="problem-list">
-
-              <li>
-                Record restaurant orders
-                digitally
-              </li>
-
-              <li>
-                Keep business records
-                organized
-              </li>
-
-              <li>
-                Find information more
-                easily
-              </li>
-
-              <li>
-                Reduce dependence on
-                physical record books
-              </li>
-
-              <li>
-                Make daily restaurant
-                operations easier
-              </li>
-
-            </ul>
-
-
-            <div class="product-actions">
-
-              <a
-                href="https://resto-cashier.netlify.app"
-                target="_blank"
-                rel="noopener"
-                class="button dark-button">
-
-                Try OmniFlo Resto ↗
-
-              </a>
-
-
-              <a
-                href="#future"
-                class="button light-button">
-
-                More Products
-
-              </a>
-
-            </div>
-
-          </div>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- =====================================
-         PRODUCT CATEGORIES
-         ===================================== -->
-
-    <section class="categories">
-
-      <div class="container">
-
-
-        <div class="section-heading">
-
-          <div>
-
-            <div class="eyebrow">
-
-              The Product Factory
-
-            </div>
-
-
-            <h2>
-
-              One idea.
-              <br>
-
-              Many solutions.
-
-            </h2>
-
-          </div>
-
-
-          <p class="section-intro">
-
-            OmniFlo is not limited to one
-            type of digital product. As we
-            grow, useful ideas can become
-            software, applications, tools
-            and digital resources.
-
-          </p>
-
-        </div>
-
-
-
-        <div class="category-grid">
-
-
-          <div class="category-card">
-
-            <div class="category-number">
-
-              01 / SOFTWARE
-
-            </div>
-
-
-            <h3>
-
-              SaaS Products
-
-            </h3>
-
-
-            <p>
-
-              Online software designed to
-              help businesses and
-              individuals solve specific
-              problems more efficiently.
-
-            </p>
-
-          </div>
-
-
-
-          <div class="category-card">
-
-            <div class="category-number">
-
-              02 / MOBILE
-
-            </div>
-
-
-            <h3>
-
-              Applications
-
-            </h3>
-
-
-            <p>
-
-              Practical mobile and web
-              applications built around
-              everyday challenges and
-              useful opportunities.
-
-            </p>
-
-          </div>
-
-
-
-          <div class="category-card">
-
-            <div class="category-number">
-
-              03 / DIGITAL
-
-            </div>
-
-
-            <h3>
-
-              Tools & Systems
-
-            </h3>
-
-
-            <p>
-
-              Templates, calculators,
-              dashboards and practical
-              systems that help people
-              work smarter.
-
-            </p>
-
-          </div>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- =====================================
-         PRODUCT PHILOSOPHY
-         ===================================== -->
-
-    <section class="vision">
-
-      <div class="container">
-
-
-        <div class="vision-grid">
-
-
-          <div>
-
-            <div class="eyebrow">
-
-              The OmniFlo Principle
-
-            </div>
-
-
-            <h2 class="vision-title">
-
-              We don't want
-              to create
-              <br>
-
-              <span style="color:#e67e22">
-                noise.
-              </span>
-
-            </h2>
-
-          </div>
-
-
-          <div>
-
-            <p class="vision-text">
-
-              The internet already contains
-              thousands of applications,
-              platforms and digital
-              products.
-
-            </p>
-
-
-            <p class="vision-text">
-
-              OmniFlo's goal is not simply
-              to create something because
-              technology makes it possible.
-
-              Our goal is to look at real
-              problems and ask:
-
-              <strong>
-
-                Can we make this easier?
-
-              </strong>
-
-            </p>
-
-
-            <div class="principle">
-
-              Every product should have a
-              purpose: solve a problem,
-              save time, reduce confusion
-              or create meaningful value.
-
-            </div>
-
-          </div>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- =====================================
-         FUTURE PRODUCTS
-         ===================================== -->
-
-    <section id="future">
-
-      <div class="container">
-
-
-        <div class="section-heading">
-
-          <div>
-
-            <div class="eyebrow">
-
-              Building Forward
-
-            </div>
-
-
-            <h2>
-
-              The next
-              <br>
-
-              ideas are coming.
-
-            </h2>
-
-          </div>
-
-
-          <p class="section-intro">
-
-            This room will continue growing.
-            Every useful product OmniFlo
-            creates will eventually have a
-            place here.
-
-          </p>
-
-        </div>
-
-
-
-        <div class="future-grid">
-
-
-          <div class="future-card">
-
-            <span class="coming">
-
-              FUTURE PRODUCT
-
-            </span>
-
-
-            <h3>
-
-              Business Tools
-
-            </h3>
-
-
-            <p>
-
-              Digital systems designed to
-              help small businesses manage
-              everyday work more easily.
-
-            </p>
-
-          </div>
-
-
-
-          <div class="future-card">
-
-            <span class="coming">
-
-              FUTURE PRODUCT
-
-            </span>
-
-
-            <h3>
-
-              AI Solutions
-
-            </h3>
-
-
-            <p>
-
-              Practical artificial
-              intelligence tools designed
-              around specific human and
-              business needs.
-
-            </p>
-
-          </div>
-
-
-
-          <div class="future-card">
-
-            <span class="coming">
-
-              FUTURE PRODUCT
-
-            </span>
-
-
-            <h3>
-
-              Digital Knowledge
-
-            </h3>
-
-
-            <p>
-
-              E-books, guides and useful
-              digital resources that help
-              people understand and apply
-              modern technology.
-
-            </p>
-
-          </div>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-
-    <!-- =====================================
-         CTA
-         ===================================== -->
-
-    <section
-      class="cta-section"
-      id="contact">
-
-      <div class="container">
-
-
-        <div class="eyebrow"
-             style="color:#fff3d6">
-
-          THIS IS ONLY THE BEGINNING
-
-        </div>
-
-
-        <h2>
-
-          One problem can become
-          the next great product.
-
-        </h2>
-
-
-        <p>
-
-          OmniFlo is being built one useful
-          solution at a time. The journey
-          starts with seeing the problems
-          that other people have learned
-          to live with.
-
-        </p>
-
-
-        <a
-          href="../index.html"
-          class="button white-button">
-
-          Return to OmniFlo Home ↑
-
-        </a>
-
-
-      </div>
-
-    </section>
-
-
-  </main>
-
-
-
-  <!-- =====================================
-       FOOTER
-       ===================================== -->
-
-  <footer>
-
-    <div
-      class="container
-             footer-content">
-
+  <section class="principle">
+    <div class="container principle-inner">
 
       <div>
-
-        <div class="footer-brand">
-
-          OMNIFLO
-
-        </div>
-
-
-        <div class="footer-note">
-
-          Make technology useful.
-
-        </div>
-
+        <div class="eyebrow">The OmniFlo principle</div>
+        <h2>Technology should be useful.</h2>
       </div>
 
+      <div>
+        <p>
+          We believe technology should do more than look impressive.
+          It should solve problems, reduce unnecessary work and
+          create value people can actually use.
+        </p>
 
-      <div
-        class="copyright">
-
-        ©
-        <span id="year"></span>
-
-        OmniFlo.
-
-        Built one useful solution
-        at a time.
-
+        <div class="principle-quote">
+          We don't create products just because we can.
+          We create them because they serve a purpose.
+        </div>
       </div>
-
 
     </div>
+  </section>
 
-  </footer>
+  <section class="cta">
+    <div class="container">
+      <div class="eyebrow" style="color:#fff3d6">
+        Have a problem worth solving?
+      </div>
 
+      <h2>Let's turn useful ideas into solutions.</h2>
 
+      <p>
+        OmniFlo builds practical technology products and
+        services for businesses and individuals.
+      </p>
 
-  <!-- =====================================
-       JAVASCRIPT
-       ===================================== -->
+      <a class="white-button" href="../index.html">
+        Discover OmniFlo
+      </a>
+    </div>
+  </section>
 
-  <script>
+</main>
 
+<footer>
+  <div class="container footer-inner">
+    <strong>OMNIFLO — Make technology useful.</strong>
+    <span>© <span id="year"></span> OmniFlo. All rights reserved.</span>
+  </div>
+</footer>
 
-    const menuButton =
-      document.getElementById(
-        "menuButton"
-      );
+<script>
+  const API_URL = "/.netlify/functions/store-rooms";
 
+  const roomGrid = document.getElementById("roomGrid");
+  const statusMessage = document.getElementById("statusMessage");
+  const roomCount = document.getElementById("roomCount");
 
-    const navLinks =
-      document.getElementById(
-        "navLinks"
-      );
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
 
+  const roomIcons = {
+    "app-window": "💻",
+    "book-open": "📚",
+    "files": "📁",
+    "globe": "🌐",
+    "bot": "🤖",
+    "graduation-cap": "🎓",
+    "briefcase-business": "💼",
+    "layers": "📦"
+  };
 
-    menuButton.onclick =
-      function () {
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[character]);
+  }
 
-        navLinks.classList.toggle(
-          "show"
-        );
+  function renderRoom(room, index) {
+    const icon = roomIcons[room.icon] || "✨";
 
-      };
+    return `
+      <a class="room-card"
+         href="./room/?room=${encodeURIComponent(room.slug)}">
 
+        <div class="room-icon" aria-hidden="true">
+          ${icon}
+        </div>
 
+        <div class="room-number">
+          ROOM ${String(index + 1).padStart(2, "0")}
+        </div>
 
-    document
-      .getElementById("year")
-      .textContent =
-        new Date().getFullYear();
+        <h3>${escapeHTML(room.name)}</h3>
 
+        <p>
+          ${escapeHTML(
+            room.description || "Explore products in this collection."
+          )}
+        </p>
 
-  </script>
+        <div class="room-link">
+          Explore this room <span>→</span>
+        </div>
 
+      </a>
+    `;
+  }
+
+  async function loadRooms() {
+    roomGrid.innerHTML = "";
+    statusMessage.hidden = false;
+    statusMessage.textContent = "Loading product rooms...";
+    roomCount.textContent = "Loading rooms...";
+
+    try {
+      const response = await fetch(API_URL, {
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Unable to load product rooms.");
+      }
+
+      const rooms = result.rooms || [];
+
+      roomCount.textContent =
+        `${rooms.length} ${rooms.length === 1 ? "room" : "rooms"}`;
+
+      if (!rooms.length) {
+        statusMessage.textContent =
+          "Our product rooms are being prepared. Please check back soon.";
+        return;
+      }
+
+      roomGrid.innerHTML = rooms
+        .map(renderRoom)
+        .join("");
+
+      statusMessage.hidden = true;
+
+    } catch (error) {
+      console.error("Store room directory error:", error);
+
+      roomCount.textContent = "";
+
+      statusMessage.innerHTML = `
+        We couldn't load the product rooms.
+        Please check your connection and try again.
+        <br>
+        <button class="retry-button" id="retryButton">
+          Try again
+        </button>
+      `;
+
+      document.getElementById("retryButton")
+        .addEventListener("click", loadRooms);
+    }
+  }
+
+  loadRooms();
+</script>
 
 </body>
-
 </html>

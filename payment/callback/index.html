@@ -5,12 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080d18">
   <title>Payment Confirmation | OmniFlo</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -26,7 +25,7 @@
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       padding: 32px 24px;
       border: 1px solid #263247;
       border-radius: 18px;
@@ -41,10 +40,7 @@
       margin-bottom: 30px;
     }
 
-    h1 {
-      font-size: 25px;
-      margin-bottom: 12px;
-    }
+    h1 { font-size: 25px; margin-bottom: 12px; }
 
     p {
       color: #b7c2d3;
@@ -57,30 +53,47 @@
       padding: 16px;
       border-radius: 10px;
       background: #1b293d;
+      line-height: 1.6;
     }
 
-    .success {
-      color: #65e6a1;
+    .success { color: #65e6a1; }
+    .error { color: #ff8585; }
+
+    .downloads {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+      text-align: left;
     }
 
-    .error {
-      color: #ff8585;
+    .download-item {
+      padding: 15px;
+      border: 1px solid #30425b;
+      border-radius: 10px;
+      background: #162337;
+    }
+
+    .download-label {
+      display: block;
+      margin-bottom: 12px;
+      color: #f5f7fb;
+      font-size: 14px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
     }
 
     .download {
-      display: none;
-      margin-top: 22px;
-      padding: 15px 20px;
-      border-radius: 9px;
+      display: inline-block;
+      padding: 12px 17px;
+      border-radius: 8px;
       background: #65e6a1;
       color: #07130c;
       font-weight: bold;
       text-decoration: none;
+      font-size: 14px;
     }
 
-    .download:hover {
-      opacity: 0.9;
-    }
+    .download:hover { opacity: 0.9; }
 
     .small {
       font-size: 12px;
@@ -98,6 +111,22 @@
       color: white;
       cursor: pointer;
     }
+
+    .retry:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .order-details {
+      overflow-wrap: anywhere;
+      color: #b7c2d3;
+    }
+
+    .expiry {
+      font-size: 12px;
+      margin-top: 10px;
+      color: #8f9db2;
+    }
   </style>
 </head>
 
@@ -112,20 +141,13 @@
       We are checking your payment securely.
     </p>
 
-    <div class="status" id="status">
+    <div class="status" id="status" role="status" aria-live="polite">
       Verifying your transaction...
     </div>
 
-    <div id="orderDetails"></div>
+    <div id="orderDetails" class="order-details"></div>
 
-    <a
-      id="download"
-      class="download"
-      href="#"
-      target="_blank"
-      rel="noopener noreferrer">
-      Download your PDF
-    </a>
+    <div id="downloads" class="downloads" hidden></div>
 
     <button id="retry" class="retry" type="button">
       Check payment again
@@ -138,7 +160,7 @@
 
   <script>
     const statusBox = document.getElementById("status");
-    const downloadButton = document.getElementById("download");
+    const downloadsBox = document.getElementById("downloads");
     const retryButton = document.getElementById("retry");
     const orderDetails = document.getElementById("orderDetails");
 
@@ -148,17 +170,121 @@
       params.get("reference") ||
       params.get("trxref");
 
-    async function verifyPayment() {
+    let verificationInProgress = false;
+
+    function setStatus(message, type = "") {
       statusBox.className = "status";
-      statusBox.textContent = "Verifying your transaction...";
-      downloadButton.style.display = "none";
+
+      if (type) statusBox.classList.add(type);
+
+      statusBox.textContent = message;
+    }
+
+    function addOrderNumber(orderNumber) {
+      if (!orderNumber) return;
+
+      orderDetails.textContent =
+        "Order reference: " + orderNumber;
+    }
+
+    function clearDownloads() {
+      downloadsBox.replaceChildren();
+      downloadsBox.hidden = true;
+    }
+
+    function renderDownloads(result) {
+      let files = [];
+
+      if (
+        Array.isArray(result.downloads) &&
+        result.downloads.length > 0
+      ) {
+        files = result.downloads;
+      } else if (result.download_url) {
+        files = [{
+          label: result.product || "Product download",
+          download_url: result.download_url,
+          expires_in_seconds: result.download_expires_in
+        }];
+      }
+
+      if (!files.length) return false;
+
+      downloadsBox.replaceChildren();
+
+      files.forEach((file, index) => {
+        if (
+          !file ||
+          typeof file.download_url !== "string"
+        ) {
+          return;
+        }
+
+        let parsedUrl;
+
+        try {
+          parsedUrl = new URL(file.download_url);
+        } catch {
+          return;
+        }
+
+        if (parsedUrl.protocol !== "https:") return;
+
+        const item = document.createElement("div");
+        item.className = "download-item";
+
+        const label = document.createElement("span");
+        label.className = "download-label";
+        label.textContent =
+          file.label || "Product file " + (index + 1);
+
+        const link = document.createElement("a");
+        link.className = "download";
+        link.href = parsedUrl.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Download file";
+
+        item.append(label, link);
+
+        if (Number(file.expires_in_seconds) > 0) {
+          const expiry = document.createElement("div");
+          expiry.className = "expiry";
+          expiry.textContent =
+            "This secure download link expires in " +
+            Math.ceil(Number(file.expires_in_seconds) / 60) +
+            " minutes. Save your file.";
+          item.appendChild(expiry);
+        }
+
+        downloadsBox.appendChild(item);
+      });
+
+      if (!downloadsBox.children.length) return false;
+
+      downloadsBox.hidden = false;
+      return true;
+    }
+
+    async function verifyPayment() {
+      if (verificationInProgress) return;
+
+      verificationInProgress = true;
+
+      setStatus("Verifying your transaction...");
+      clearDownloads();
+
       retryButton.style.display = "none";
+      retryButton.disabled = true;
       orderDetails.textContent = "";
 
       if (!reference) {
-        statusBox.className = "status error";
-        statusBox.textContent =
-          "No payment reference was received. Please contact OmniFlo support.";
+        setStatus(
+          "No payment reference was received. Please contact OmniFlo support.",
+          "error"
+        );
+
+        verificationInProgress = false;
         return;
       }
 
@@ -168,7 +294,8 @@
           {
             method: "POST",
             headers: {
-              "Content-Type": "application/json"
+              "Content-Type": "application/json",
+              "Accept": "application/json"
             },
             body: JSON.stringify({ reference })
           }
@@ -178,47 +305,57 @@
 
         if (!response.ok) {
           throw new Error(
-            result.error || "Payment verification could not be completed."
+            result.error ||
+            "Payment verification could not be completed."
           );
         }
 
         if (!result.verified) {
-          statusBox.className = "status error";
-          statusBox.textContent =
-            "Payment has not yet been confirmed. If you have paid, please try again shortly.";
+          setStatus(
+            "Payment has not yet been confirmed. If you have paid, please try again shortly.",
+            "error"
+          );
+
           retryButton.style.display = "inline-block";
           return;
         }
 
-        statusBox.className = "status success";
-        statusBox.textContent = "Payment successfully verified!";
+        addOrderNumber(result.order_number);
 
-        if (result.order_number) {
-          orderDetails.textContent =
-            "Order reference: " + result.order_number;
-        }
-
-        if (result.download_url) {
-          downloadButton.href = result.download_url;
-          downloadButton.style.display = "inline-block";
-
-          const expiry = document.createElement("p");
-          expiry.textContent =
-            "Your secure download link expires in 10 minutes. Save your PDF after downloading.";
-          orderDetails.appendChild(expiry);
+        if (renderDownloads(result)) {
+          setStatus(
+            "Payment successfully verified! Your product files are ready.",
+            "success"
+          );
 
         } else if (result.delivery_pending) {
-          statusBox.textContent =
-            "Payment confirmed! Your digital product is being prepared. Please contact OmniFlo if delivery is delayed.";
+          setStatus(
+            "Payment confirmed! Your digital product is being prepared. Please check again shortly.",
+            "success"
+          );
 
           retryButton.style.display = "inline-block";
+
+        } else {
+          setStatus(
+            "Payment confirmed! Your order is being processed. OmniFlo will follow up with the next steps.",
+            "success"
+          );
         }
 
       } catch (error) {
-        statusBox.className = "status error";
-        statusBox.textContent =
-          "We could not complete verification. If you have paid, please try again.";
+        console.error("Payment verification error:", error);
+
+        setStatus(
+          "We could not complete verification. If you have paid, please try again.",
+          "error"
+        );
+
         retryButton.style.display = "inline-block";
+
+      } finally {
+        verificationInProgress = false;
+        retryButton.disabled = false;
       }
     }
 

@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>ScopeDesk | Quote & Proposal Builder — OmniFlo</title>
+  <meta name="description" content="Create structured project quotes and professional client proposals with ScopeDesk by OmniFlo.">
+  <style>
+    :root {
+      --bg:#080d18;
+      --panel:#111a2b;
+      --panel2:#0c1423;
+      --line:#26344b;
+      --text:#edf3ff;
+      --muted:#9aabc3;
+      --accent:#61d5c2;
+      --accent2:#8aa8ff;
+      --danger:#ff7777;
+      --success:#70e0a0;
+    }
+    * {box-sizing:border-box}
+    body {
+      margin:0;
+      background:radial-gradient(circle at top,#15223a 0,#080d18 48%);
+      color:var(--text);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+      line-height:1.55;
+    }
+    .wrap {width:min(920px,92%);margin:auto;padding:25px 0 55px}
+    header {
+      display:flex;align-items:center;justify-content:space-between;
+      gap:15px;margin-bottom:35px;flex-wrap:wrap;
+    }
+    .brand {font-size:21px;font-weight:850;letter-spacing:-.5px}
+    .brand span {color:var(--accent)}
+    .tag {
+      color:var(--accent);border:1px solid #285d5a;
+      padding:5px 10px;border-radius:30px;font-size:12px;
+    }
+    .hero {margin-bottom:25px}
+    .eyebrow {color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px}
+    h1 {font-size:clamp(32px,6vw,49px);line-height:1.08;margin:12px 0}
+    .sub {color:var(--muted);max-width:680px}
+    .panel {
+      background:linear-gradient(145deg,var(--panel),var(--panel2));
+      border:1px solid var(--line);border-radius:18px;
+      padding:22px;margin:18px 0;
+    }
+    h2 {font-size:20px;margin:0 0 16px}
+    label {display:block;font-size:13px;font-weight:700;margin:17px 0 7px}
+    input,select,textarea {
+      width:100%;background:#080f1d;color:var(--text);
+      border:1px solid #30415c;border-radius:10px;
+      padding:13px;font:inherit;outline:none;
+    }
+    input:focus,select:focus,textarea:focus {border-color:var(--accent)}
+    textarea {min-height:120px;resize:vertical}
+    .grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    button,.button {
+      display:inline-block;border:0;border-radius:10px;
+      padding:13px 17px;font-weight:800;font-size:14px;
+      cursor:pointer;text-decoration:none;text-align:center;
+    }
+    .primary {background:var(--accent);color:#07131a}
+    .secondary {background:#263752;color:var(--text)}
+    .checkout {background:var(--accent2);color:#081020}
+    button:disabled {opacity:.5;cursor:not-allowed}
+    .actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .muted {color:var(--muted);font-size:13px}
+    .result {
+      white-space:pre-wrap;background:#080f1d;border:1px solid var(--line);
+      padding:17px;border-radius:12px;min-height:90px;overflow-wrap:anywhere;
+    }
+    .notice {
+      padding:12px 14px;border-radius:10px;background:#17243a;
+      color:#c6d5eb;font-size:13px;margin:14px 0;
+    }
+    .success {color:var(--success)}
+    .error {color:var(--danger)}
+    .price {font-size:27px;font-weight:900;color:var(--accent)}
+    .hidden {display:none}
+    footer {text-align:center;color:var(--muted);font-size:12px;margin-top:35px}
+    a {color:var(--accent)}
+    @media(max-width:600px) {
+      .grid {grid-template-columns:1fr}
+      .panel {padding:17px}
+      .actions button,.actions a {width:100%}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Omni<span>Flo</span></div>
+    <div class="tag">SCOPE DESK · HOSTED ACCESS</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">CLIENT PROPOSAL WORKFLOW</div>
+    <h1>Turn project briefs into structured proposals.</h1>
+    <p class="sub">
+      ScopeDesk helps freelancers and service providers organise project
+      requirements, estimate indicative pricing, and prepare client-ready
+      proposal drafts.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>1. Build your project scope</h2>
+
+    <label for="projectType">Service category</label>
+    <select id="projectType">
+      <option value="copywriting">Copywriting & Brand Messaging</option>
+      <option value="ecommerce">E-commerce Product Descriptions</option>
+      <option value="website">Website / Landing Page Build</option>
+      <option value="content">Content Repurposing & Social Batch</option>
+    </select>
+
+    <div class="grid">
+      <div>
+        <label for="volume">Deliverable volume</label>
+        <select id="volume">
+          <option value="small">Small — 1 to 5 deliverables</option>
+          <option value="medium">Medium — 6 to 15 deliverables</option>
+          <option value="large">Large — 16 to 30 deliverables</option>
+          <option value="custom">Custom — 30+ deliverables</option>
+        </select>
+      </div>
+      <div>
+        <label for="timeline">Project timeline</label>
+        <select id="timeline">
+          <option value="standard">Standard — 5 to 7 days</option>
+          <option value="fast">Fast-track — 48 to 72 hours</option>
+          <option value="ongoing">Ongoing — weekly or monthly</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="brief">Client brief and project requirements</label>
+    <textarea id="brief" placeholder="Describe the client's goals, audience, requirements, expected deliverables and any important constraints..."></textarea>
+
+    <div class="actions">
+      <button class="primary" id="generateBtn" onclick="generatePreview()">Generate project preview</button>
+    </div>
+    <p class="muted">The preview is free. A full proposal requires an active hosted-access licence.</p>
+  </section>
+
+  <section class="panel">
+    <h2>2. Your project preview</h2>
+    <div id="preview" class="result">Your project preview will appear here.</div>
+    <div id="previewActions" class="actions hidden">
+      <button class="secondary" onclick="copyText('preview')">Copy preview</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Unlock full proposal access</h2>
+    <div class="price">$8 / month</div>
+    <p class="muted">Hosted ScopeDesk access. Subscription and licence validity are subject to Gumroad's payment and subscription status.</p>
+    <div class="notice">
+      Purchase access through Gumroad. Your licence key is used to verify access to the full proposal builder.
+    </div>
+    <a class="button checkout" href="https://gualiathman.gumroad.com/l/cxphln" target="_blank" rel="noopener">
+      Get ScopeDesk access
+    </a>
+
+    <label for="licenseKey">Your Gumroad licence key</label>
+    <input id="licenseKey" type="text" autocomplete="off" placeholder="Paste your licence key here">
+    <div class="actions">
+      <button class="primary" id="verifyBtn" onclick="verifyLicense()">Verify access</button>
+    </div>
+    <p id="licenseStatus" class="muted">Access has not been verified.</p>
+  </section>
+
+  <section class="panel">
+    <h2>4. Full client proposal</h2>
+    <p class="muted">Verify your licence before generating the full proposal.</p>
+    <div class="actions">
+      <button class="primary" id="fullBtn" onclick="generateFullProposal()">Generate full proposal</button>
+      <button class="secondary" onclick="copyText('fullProposal')">Copy proposal</button>
+      <button class="secondary" onclick="downloadProposal()">Download TXT</button>
+    </div>
+    <div id="fullProposal" class="result" style="margin-top:16px">Your full proposal will appear here after licence verification.</div>
+  </section>
+
+  <footer>
+    ScopeDesk is a hosted OmniFlo service. Estimates are indicative and should be reviewed before sending to clients.
+    <br><br>
+    <a href="https://omniflo.solutions">OmniFlo — Make technology useful</a>
+  </footer>
+</div>
+
+<script>
+const WORKER_URL = "https://scopedesk-access.mwenzagualiathman.workers.dev";
+const GUMROAD_URL = "https://gualiathman.gumroad.com/l/cxphln";
+
+let verifiedKey = "";
+let licenseVerified = false;
+
+const rates = {
+  copywriting: {small:80,medium:180,large:350,custom:500},
+  ecommerce: {small:60,medium:150,large:300,custom:450},
+  website: {small:180,medium:350,large:650,custom:900},
+  content: {small:70,medium:160,large:320,custom:480}
+};
+
+const names = {
+  copywriting:"Copywriting & Brand Messaging",
+  ecommerce:"E-commerce Product Descriptions",
+  website:"Website / Landing Page Build",
+  content:"Content Repurposing & Social Batch"
+};
+
+function getProjectData() {
+  return {
+    projectType:document.getElementById("projectType").value,
+    deliverableVolume:document.getElementById("volume").value,
+    timeline:document.getElementById("timeline").value,
+    projectBrief:document.getElementById("brief").value.trim()
+  };
+}
+
+function estimate(data) {
+  let amount = rates[data.projectType][data.deliverableVolume];
+  if(data.timeline === "fast") amount *= 1.35;
+  if(data.timeline === "ongoing") amount *= 1.15;
+  return Math.round(amount);
+}
+
+function formatTimeline(value) {
+  if(value === "fast") return "Fast-track: 48–72 hours";
+  if(value === "ongoing") return "Ongoing weekly/monthly arrangement";
+  return "Standard: 5–7 days";
+}
+
+function validateBrief(data) {
+  if(data.projectBrief.length < 20) {
+    alert("Please enter a project brief of at least 20 characters.");
+    return false;
+  }
+  return true;
+}
+
+function buildPreview(data) {
+  const amount = estimate(data);
+  return [
+    "SCOPEDESK PROJECT PREVIEW",
+    "------------------------",
+    "Service: " + names[data.projectType],
+    "Deliverable volume: " + data.deliverableVolume,
+    "Timeline: " + formatTimeline(data.timeline),
+    "",
+    "INDICATIVE ESTIMATE",
+    "$" + amount.toLocaleString("en-US") + " USD",
+    "",
+    "PROJECT BRIEF",
+    data.projectBrief,
+    "",
+    "RECOMMENDATION",
+    "Confirm deliverable quantities, scope boundaries, client inputs and payment milestones before accepting the project.",
+    "",
+    "This is an indicative planning estimate, not a binding quotation."
+  ].join("\n");
+}
+
+function generatePreview() {
+  const data = getProjectData();
+  if(!validateBrief(data)) return;
+
+  document.getElementById("preview").textContent = buildPreview(data);
+  document.getElementById("previewActions").classList.remove("hidden");
+}
+
+async function verifyLicense() {
+  const key = document.getElementById("licenseKey").value.trim();
+  const status = document.getElementById("licenseStatus");
+  const button = document.getElementById("verifyBtn");
+
+  if(!key) {
+    status.textContent = "Enter your Gumroad licence key first.";
+    status.className = "error";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Checking licence...";
+  status.className = "muted";
+
+  try {
+    const response = await fetch(WORKER_URL + "/verify", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({licenseKey:key})
+    });
+
+    if(!response.ok) throw new Error("Verification service returned an error.");
+
+    const result = await response.json();
+
+    if(result.valid === true) {
+      verifiedKey = key;
+      licenseVerified = true;
+      status.textContent = "Licence verified. Full proposal access is available.";
+      status.className = "success";
+    } else {
+      verifiedKey = "";
+      licenseVerified = false;
+      status.textContent = "Licence not valid or subscription is inactive. Check your Gumroad account.";
+      status.className = "error";
+    }
+  } catch(error) {
+    verifiedKey = "";
+    licenseVerified = false;
+    status.textContent = "Could not verify your licence. Please try again later.";
+    status.className = "error";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function generateFullProposal() {
+  const data = getProjectData();
+  if(!validateBrief(data)) return;
+
+  if(!licenseVerified || !verifiedKey) {
+    alert("Please purchase and verify your ScopeDesk licence first.");
+    return;
+  }
+
+  const button = document.getElementById("fullBtn");
+  const output = document.getElementById("fullProposal");
+
+  button.disabled = true;
+  output.textContent = "Generating your proposal...";
+
+  try {
+    const response = await fetch(WORKER_URL + "/quote", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...data,licenseKey:verifiedKey})
+    });
+
+    const result = await response.json();
+
+    if(!response.ok || result.valid === false) {
+      licenseVerified = false;
+      verifiedKey = "";
+      document.getElementById("licenseStatus").textContent =
+        "Licence verification failed. Please verify again.";
+      document.getElementById("licenseStatus").className = "error";
+      throw new Error(result.error || "Could not generate proposal.");
+    }
+
+    if(!result.fullProposal) throw new Error("Proposal response was incomplete.");
+
+    output.textContent = typeof result.fullProposal === "string"
+      ? result.fullProposal
+      : JSON.stringify(result.fullProposal,null,2);
+
+  } catch(error) {
+    output.textContent = "Unable to generate the full proposal: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function copyText(id) {
+  const text = document.getElementById(id).textContent;
+  if(!text || text.startsWith("Your ")) {
+    alert("There is no content to copy yet.");
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(()=>alert("Copied."))
+      .catch(()=>alert("Copy failed. Please select and copy the text manually."));
+  } else {
+    alert("Clipboard is not supported in this browser. Select and copy the text manually.");
+  }
+}
+
+function downloadProposal() {
+  const text = document.getElementById("fullProposal").textContent;
+  if(!text || text.startsWith("Your ")) {
+    alert("Generate your full proposal first.");
+    return;
+  }
+
+  const blob = new Blob([text],{type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ScopeDesk-Client-Proposal.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

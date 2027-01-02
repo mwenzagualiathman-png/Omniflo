@@ -26,6 +26,22 @@ function validUuid(value) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+// Remove sensitive information from diagnostic messages.
+function sanitizeDiagnostic(value) {
+  if (typeof value !== "string" || !value.trim()) {
+    return "No gateway message returned.";
+  }
+
+  return value
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
+    .replace(/\+?\d[\d\s().-]{7,}\d/g, "[redacted-phone]")
+    .replace(/https?:\/\/\S+/gi, "[redacted-url]")
+    .replace(/\bOF-[a-f0-9]{32}\b/gi, "[redacted-reference]")
+    .replace(/\bsk_(?:live|test)_[A-Za-z0-9]+\b/g, "[redacted-key]")
+    .slice(0, 180);
+}
+
 async function getPublishedProduct(supabase, productId, currency) {
   let query = supabase
     .from("products")
@@ -59,13 +75,10 @@ async function getPublishedProduct(supabase, productId, currency) {
     throw error;
   }
 
-  // A genuine database miss is the only condition that permits
-  // the legacy product catalogue to be checked.
   if (!product) {
     return { notFound: true };
   }
 
-  // Existing database products must pass every publication check.
   if (product.status !== "published") {
     return {
       error: "This product is not available for purchase."
@@ -153,9 +166,26 @@ async function initializePaystack({
     }
   );
 
-  const result = await responseFromPaystack.json();
+  // Capture the gateway response without exposing customer information.
+  const rawResponse = await responseFromPaystack.text();
+  let result = null;
 
-  if (!responseFromPaystack.ok || !result.status || !result.data) {
+  try {
+    result = JSON.parse(rawResponse);
+  } catch {
+    result = null;
+  }
+
+  if (
+    !responseFromPaystack.ok ||
+    !result?.status ||
+    !result?.data
+  ) {
+    console.error("Paystack initialization rejected:", {
+      httpStatus: responseFromPaystack.status,
+      gatewayMessage: sanitizeDiagnostic(result?.message)
+    });
+
     throw new Error("Paystack could not initialize the payment.");
   }
 
@@ -229,7 +259,6 @@ exports.handler = async event => {
     let product;
     let catalogProductId = null;
 
-    // First, check the database catalogue.
     const catalogueResult = await getPublishedProduct(
       supabase,
       normalizedProductId,
@@ -237,8 +266,6 @@ exports.handler = async event => {
     );
 
     if (catalogueResult.notFound === true) {
-      // Only genuine database misses may use the legacy catalogue.
-      // UUIDs are reserved for database product IDs.
       if (validUuid(normalizedProductId)) {
         return response(400, {
           error: "This product is not available for purchase."
@@ -259,8 +286,6 @@ exports.handler = async event => {
       product = legacyProduct;
 
     } else if (catalogueResult.error) {
-      // Existing database products that fail publication checks
-      // must never fall back to legacy catalogue pricing.
       return response(400, {
         error: catalogueResult.error
       });
@@ -271,7 +296,6 @@ exports.handler = async event => {
       product.catalogProductId = catalogProductId;
     }
 
-    // The amount always comes from a trusted server-side catalogue.
     if (
       !Number.isSafeInteger(product.amountMinor) ||
       product.amountMinor <= 0
@@ -285,7 +309,6 @@ exports.handler = async event => {
     const orderNumber =
       `OF-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
-    // Create a pending order using the server-resolved price.
     const orderFields = {
       order_number: orderNumber,
       customer_name: name,
@@ -345,10 +368,9 @@ exports.handler = async event => {
   } catch (error) {
     console.error(
       "initialize-payment error:",
-      error.message
+      sanitizeDiagnostic(error.message)
     );
 
-    // If gateway initialization fails, mark the pending order failed.
     if (orderId) {
       try {
         const supabase = getSupabaseAdmin();
@@ -365,7 +387,7 @@ exports.handler = async event => {
       } catch (updateError) {
         console.error(
           "Failed to update payment order:",
-          updateError.message
+          sanitizeDiagnostic(updateError.message)
         );
       }
     }
